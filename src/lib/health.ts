@@ -11,11 +11,12 @@ const SLOW_MS = 2500;
 const SUPA = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
-async function probe(url: string, init: RequestInit = {}, okIf: (s: number) => boolean = (s) => s < 500) {
+async function probe(url: string, init: RequestInit = {}, okIf: (s: number, body: string) => boolean = (s) => s < 500) {
   const t0 = Date.now();
   try {
     const r = await fetch(url, { ...init, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(6000) });
-    return { ok: okIf(r.status), ms: Date.now() - t0, status: r.status } as { ok: boolean; ms: number; status: number; err?: string };
+    const body = r.status >= 400 ? (await r.text().catch(() => "")).slice(0, 400) : "";
+    return { ok: okIf(r.status, body), ms: Date.now() - t0, status: r.status } as { ok: boolean; ms: number; status: number; err?: string };
   } catch (e) {
     return { ok: false, ms: Date.now() - t0, status: 0, err: (e as Error).name === "TimeoutError" ? "timed out" : "unreachable" };
   }
@@ -30,6 +31,7 @@ function defs(): Def[] {
   const mpesa = Boolean(process.env.MPESA_CONSUMER_KEY && process.env.MPESA_CONSUMER_SECRET);
   const mpesaHost = process.env.MPESA_ENV === "production" ? "https://api.safaricom.co.ke/" : "https://sandbox.safaricom.co.ke/";
   const r2 = Boolean(process.env.R2_ACCOUNT_ID && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY);
+  const r2Host = process.env.R2_ACCOUNT_ID ? `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/` : "https://www.cloudflare.com/";
   const kyb = Boolean((keys.dojahAppId() && keys.dojahSecret()) || (keys.smilePartnerId() && keys.smileApiKey()));
   const google = Boolean(keys.googleClientId() && keys.googleClientSecret());
   const microsoft = Boolean(keys.microsoftClientSecret());
@@ -40,12 +42,12 @@ function defs(): Def[] {
     { id: "workspace", name: "Dhow OS", group: "Dhow", what: "Workspace, member and client areas", configured: true, run: () => probe(`${app}/login`, {}, (s) => s === 200) },
     { id: "database", name: "Database", group: "Data", what: "Companies, clients, invoices and tasks", configured: Boolean(SUPA && ANON), run: () => probe(`${SUPA}/rest/v1/`, { headers: { apikey: ANON } }, (s) => s < 500) },
     { id: "auth", name: "Sign-in", group: "Data", what: "Staff, member and client accounts", configured: Boolean(SUPA), run: () => probe(`${SUPA}/auth/v1/health`, { headers: { apikey: ANON } }, (s) => s === 200) },
-    { id: "files", name: "Document storage", group: "Data", what: "Company documents (Cloudflare R2)", configured: r2, run: () => probe("https://cloudflarestorage.com/", {}, (s) => s < 500) },
+    { id: "files", name: "Document storage", group: "Data", what: "Company documents (Cloudflare R2)", configured: r2, run: () => probe(r2Host, {}, (s) => s < 500) },
     { id: "paystack", name: "Paystack", group: "Payments", what: "Card and M-Pesa checkout for members", configured: Boolean(ps), keyCheck: Boolean(ps),
       run: () => ps ? probe("https://api.paystack.co/balance", { headers: { Authorization: `Bearer ${ps}` } }, (s) => s === 200) : probe("https://api.paystack.co/") },
-    { id: "mpesa", name: "M-Pesa (Daraja)", group: "Payments", what: "Direct M-Pesa payments", configured: mpesa, run: () => probe(mpesaHost) },
+    { id: "mpesa", name: "M-Pesa (Daraja)", group: "Payments", what: "Direct M-Pesa payments", configured: mpesa, run: () => probe(`${mpesaHost}oauth/v1/generate?grant_type=client_credentials`, {}, (s) => s < 500) },
     { id: "email", name: "Email (Resend)", group: "Messages", what: "Member, client and staff emails", configured: Boolean(resend), keyCheck: Boolean(resend),
-      run: () => resend ? probe("https://api.resend.com/domains", { headers: { Authorization: `Bearer ${resend}` } }, (s) => s === 200) : probe("https://api.resend.com/") },
+      run: () => resend ? probe("https://api.resend.com/domains", { headers: { Authorization: `Bearer ${resend}` } }, (s, b) => s === 200 || (s === 401 && /restricted/i.test(b))) : probe("https://api.resend.com/") },
     { id: "sms", name: "SMS (Africa's Talking)", group: "Messages", what: "Reminders and alerts by text", configured: Boolean(atUser && atKey), keyCheck: Boolean(atUser && atKey),
       run: () => atUser && atKey
         ? probe(`${atUser === "sandbox" ? "https://api.sandbox.africastalking.com" : "https://api.africastalking.com"}/version1/user?username=${encodeURIComponent(atUser)}`, { headers: { apiKey: atKey, Accept: "application/json" } }, (s) => s === 200)

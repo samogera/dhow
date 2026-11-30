@@ -4,6 +4,16 @@ import { useRouter } from "next/navigation";
 import { CreditCard, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui";
 
+/** Required before paying: the member agrees to the registry, ID and screening checks. */
+function Consent({ on, set }: { on: boolean; set: (v: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-white/70 p-3.5 text-[13px] leading-relaxed text-ink/80">
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-navy-900" />
+      <span>I confirm I may act for this company, and I agree that Dhow and its verification providers (including Dojah) may check our company and directors' details, IDs and KRA PINs against official records and sanctions lists, as set out in the <a href="/privacy#use" target="_blank" className="font-medium text-navy-700 underline underline-offset-2">Privacy policy</a> and <a href="/terms#verification" target="_blank" className="font-medium text-navy-700 underline underline-offset-2">Terms</a>.</span>
+    </label>
+  );
+}
+
 type Phase = "idle" | "sending" | "waiting" | "paid" | "failed";
 
 export function PayAndVerify({ defaultPhone }: { defaultPhone: string }) {
@@ -12,6 +22,7 @@ export function PayAndVerify({ defaultPhone }: { defaultPhone: string }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [msg, setMsg] = useState("");
   const [paymentId, setPaymentId] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
 
   // Poll every 3 seconds for up to 2 minutes while the member enters their PIN.
   useEffect(() => {
@@ -45,7 +56,7 @@ export function PayAndVerify({ defaultPhone }: { defaultPhone: string }) {
     const r = await fetch("/api/payments/verification", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify({ phone, consent }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -65,8 +76,9 @@ export function PayAndVerify({ defaultPhone }: { defaultPhone: string }) {
         <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="0712 345 678"
           className="field border-transparent bg-white/80 pl-11" disabled={phase === "sending" || phase === "waiting"} aria-label="M-Pesa phone number" />
       </label>
+      <Consent on={consent} set={setConsent} />
       {msg ? <p className={`rounded-2xl px-4 py-3 text-sm ${phase === "failed" ? "bg-bad/10 text-bad" : "bg-white/70"}`}>{msg}</p> : null}
-      <Button onClick={pay} disabled={!phone || phase === "sending" || phase === "waiting" || phase === "paid"} className="w-full">
+      <Button onClick={pay} disabled={!consent || !phone || phase === "sending" || phase === "waiting" || phase === "paid"} className="w-full">
         {phase === "sending" ? "Sending to your phone…" : phase === "waiting" ? "Waiting for your PIN…" : phase === "failed" ? "Try again" : "Pay with M-Pesa"}
       </Button>
     </div>
@@ -77,10 +89,11 @@ export function PayAndVerify({ defaultPhone }: { defaultPhone: string }) {
 export function PaystackCheckout({ fee }: { fee: number }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [consent, setConsent] = useState(false);
   async function start() {
     setBusy(true);
     setMsg("");
-    const r = await fetch("/api/payments/verification", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const r = await fetch("/api/payments/verification", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consent }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.url) {
       setBusy(false);
@@ -91,8 +104,9 @@ export function PaystackCheckout({ fee }: { fee: number }) {
   }
   return (
     <div className="space-y-3">
+      <Consent on={consent} set={setConsent} />
       {msg ? <p className="rounded-2xl bg-bad/10 px-4 py-3 text-sm text-bad">{msg}</p> : null}
-      <Button onClick={start} disabled={busy} className="w-full">
+      <Button onClick={start} disabled={busy || !consent} className="w-full">
         <CreditCard className="size-4" /> {busy ? "Opening secure checkout…" : `Pay KSh ${fee.toLocaleString("en-KE")}`}
       </Button>
       <p className="text-center text-xs text-ink/60">Secure checkout by Paystack. Pay with M-Pesa or card.</p>

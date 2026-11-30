@@ -8,6 +8,7 @@ import { initializeTransaction, paymentProvider, paystackConfigured } from "@/li
 import { appUrl } from "@/lib/app-url";
 
 const Body = z.object({ phone: z.string().min(9).max(16) });
+const CONSENT = "You need to agree to the verification check before paying.";
 
 /** Starts an instant verification: creates the request, then sends the member to Paystack checkout (M-Pesa or card), or an M-Pesa STK push when Daraja is the provider. */
 export async function POST(req: Request) {
@@ -18,9 +19,12 @@ export async function POST(req: Request) {
   if (provider === "paystack" ? !paystackConfigured() : !mpesaConfigured()) return NextResponse.json({ error: "Online payments aren't switched on yet. Please try again later." }, { status: 503 });
   if (!(await rateLimit("pay", 5, 600))) return NextResponse.json({ error: "Too many payment attempts. Try again in 10 minutes." }, { status: 429 });
 
+  const raw = await req.json().catch(() => null);
+  // The member must agree to the check (their company and directors' details go to our verification providers) before paying.
+  if (raw?.consent !== true) return NextResponse.json({ error: CONSENT }, { status: 400 });
   let phone = "";
   if (provider === "daraja") {
-    const parsed = Body.safeParse(await req.json().catch(() => null));
+    const parsed = Body.safeParse(raw);
     phone = (parsed.success ? normalizeKenyanPhone(parsed.data.phone) : null) ?? "";
     if (!phone) return NextResponse.json({ error: "Enter a Safaricom number like 0712 345 678." }, { status: 400 });
   }
@@ -55,6 +59,7 @@ export async function POST(req: Request) {
     v = created.data;
   }
   if (!v) return NextResponse.json({ error: "Could not start verification." }, { status: 500 });
+  await db.from("verifications").update({ consent_at: new Date().toISOString(), consent_by: m.user.id }).eq("id", v.id);
 
   // A second tap must not start a second charge: wait while a payment from the last 3 minutes is still open.
   const { data: open } = await db

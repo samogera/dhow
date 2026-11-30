@@ -36,7 +36,7 @@ const sections: Section[] = [
     body: [
       { list: [
         "To create and run your account and provide the services you ask for, including verification, opportunities, partner introductions, projects and invoicing. Basis: performance of our contract with you.",
-        "To check company records with the official business registry and decide on the Dhow Verified badge. Basis: our contract with you, and our legitimate interest in keeping the badge trustworthy.",
+        "To check company records with the official business registry, confirm directors' national IDs and KRA PINs with government sources, screen the company and its directors against sanctions and politically-exposed-person (PEP) lists, and decide on the Dhow Verified badge. Basis: your consent, which you give by ticking the box before you pay for verification, and our contract with you. Without it we cannot verify your company.",
         "To take payments, issue receipts and keep accounting and tax records. Basis: contract and legal obligation.",
         "To introduce you to a partner firm for a service you want. Basis: your consent or our contract with you; we tell you which partner before we share your details.",
         "To list investors for our members and arrange introductions between investors and member companies, and to send investors the alerts they choose. Basis: our legitimate interest in running the introductions service, and the investor's agreement when they join; investors can change their alerts or ask to be deleted from their private page.",
@@ -56,7 +56,7 @@ const sections: Section[] = [
         "Hosting and storage: Vercel (website hosting), Supabase (database and file storage) and Cloudflare (document storage).",
         "Email and SMS: Resend (email delivery) and Africa's Talking (SMS).",
         "Payments: Paystack and Safaricom M-Pesa, and our bank.",
-        "Verification: the Business Registration Service and, where enabled, our business-verification provider.",
+        "Verification: the Business Registration Service and Dojah Technologies Limited (Nigeria), our identity and business-verification provider, which checks registry records, directors' IDs and KRA PINs, and sanctions and PEP lists for us. Dojah processes this data only to carry out the checks, under a data processing agreement.",
         "Partner firms you ask to be introduced to, or that deliver part of a service for you, and only the information they need for that work.",
         "Our professional advisers (lawyers, auditors, accountants) under a duty of confidentiality.",
         "Authorities such as the Kenya Revenue Authority, the Office of the Data Protection Commissioner, the police or courts, where the law requires.",
@@ -69,7 +69,7 @@ const sections: Section[] = [
   {
     id: "transfers", title: "Transfers outside Kenya",
     body: [
-      "Some of our providers store or process data on servers outside Kenya, for example in the European Union or the United States. Where we transfer personal data outside Kenya, we do so in line with sections 48 to 50 of the Data Protection Act: to providers that give appropriate safeguards for the security and protection of the data, under written contracts, and only as needed for the purposes in this policy.",
+      "Some of our providers store or process data on servers outside Kenya, for example in the European Union, the United States or Nigeria (our verification provider, Dojah). Where we transfer personal data outside Kenya, we do so in line with sections 48 to 50 of the Data Protection Act: to providers that give appropriate safeguards for the security and protection of the data, under written contracts, and only as needed for the purposes in this policy.",
     ],
   },
   {
@@ -142,7 +142,7 @@ const sections: Section[] = [
 
 export default function Privacy() {
   return (
-    <LegalDoc title="Privacy policy" updated="24 November 2026" sections={sections} intro={[
+    <LegalDoc title="Privacy policy" updated="30 November 2026" sections={sections} intro={[
       "Your trust matters to us. This policy explains, in plain language, what personal data Dhow Partners collects, why, who we share it with, how we protect it, and the rights you have.",
     ]} />
   );

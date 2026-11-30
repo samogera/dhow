@@ -57,8 +57,8 @@ const sections: Section[] = [
   {
     id: "verification", title: "Dhow Verified",
     body: [
-      "To be verified, a member uploads its company documents (certificate of incorporation or CR12, and a tax compliance certificate or KRA PIN certificate), pays the verification fee shown on the Platform, and we check the company against the official business registry through our verification provider. Where the automatic check cannot confirm a match, a member of the Dhow team reviews the documents and may ask for more information.",
-      "\"Dhow Verified\" means only that the company's registration records matched official sources on the date of the check. It is not a guarantee of the company's performance, financial standing, licences, conduct or suitability for any purpose, and it is not legal, financial or investment advice.",
+      "To be verified, a member uploads its company documents (certificate of incorporation or CR12, and a tax compliance certificate or KRA PIN certificate), agrees to the checks, pays the verification fee shown on the Platform, and we check the company against the official business registry, confirm its directors' IDs and KRA PINs, and screen the company and directors against sanctions and politically-exposed-person lists through our verification provider, Dojah Technologies Limited. By ticking the consent box you confirm you are authorised to act for the company and that its directors know their details will be checked. Where the automatic check cannot confirm a match, a member of the Dhow team reviews the documents and may ask for more information.",
+      "\"Dhow Verified\" means only that the company's registration records matched official sources on the date of the check and, where screening was run, that no sanctions match was found. It is not a guarantee of the company's performance, financial standing, licences, conduct or suitability for any purpose, and it is not legal, financial or investment advice.",
       "A badge is valid for 12 months from the date of the check unless withdrawn earlier. We may withdraw it at any time if records change, information proves false or incomplete, or a document expires or is revoked. Once verified, a company's registration details are locked so the badge always matches what was checked; contact us to correct them.",
     ],
   },
@@ -187,7 +187,7 @@ const sections: Section[] = [
 
 export default function Terms() {
   return (
-    <LegalDoc title="Terms of use" updated="24 November 2026" sections={sections} intro={[
+    <LegalDoc title="Terms of use" updated="30 November 2026" sections={sections} intro={[
       "Please read these terms carefully. They explain how you can use Dhow Partners, what we do for you, what we ask of you, and what happens if something goes wrong.",
     ]} />
   );

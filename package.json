@@ -16,7 +16,7 @@
     "@fontsource-variable/plus-jakarta-sans": "^5.1.0",
     "@react-pdf/renderer": "^4.1.0",
     "@supabase/ssr": "^0.6.1",
-    "@supabase/supabase-js": "^2.49.0",
+    "@supabase/supabase-js": ">=2.49.0 <2.120.0",
     "clsx": "^2.1.1",
     "exceljs": "^4.4.0",
     "inngest": "^3.30.0",

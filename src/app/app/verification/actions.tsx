@@ -9,7 +9,7 @@ function Consent({ on, set }: { on: boolean; set: (v: boolean) => void }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-white/70 p-3.5 text-[13px] leading-relaxed text-ink/80">
       <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-navy-900" />
-      <span>I confirm I may act for this company, and I agree that Dhow and its verification providers (including Dojah) may check our company and directors' details, IDs and KRA PINs against official records and sanctions lists, as set out in the <a href="/privacy#use" target="_blank" className="font-medium text-navy-700 underline underline-offset-2">Privacy policy</a> and <a href="/terms#verification" target="_blank" className="font-medium text-navy-700 underline underline-offset-2">Terms</a>.</span>
+      <span>I confirm I may act for this company, and I agree that Dhow and its verification providers (including Dojah) may check our company and directors&apos; details, IDs and KRA PINs against official records and sanctions lists, as set out in the <a href="/privacy#use" target="_blank" className="font-medium text-navy-700 underline underline-offset-2">Privacy policy</a> and <a href="/terms#verification" target="_blank" className="font-medium text-navy-700 underline underline-offset-2">Terms</a>.</span>
     </label>
   );
 }

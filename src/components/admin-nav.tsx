@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Anchor, BadgeCheck, BarChart3, Bell, Building2, CalendarDays, ClipboardList, Compass, Landmark, LayoutGrid, Target, Users, FolderKanban, Handshake, Inbox, LifeBuoy, Lightbulb, Percent, UserCog, Wallet,
+  Activity, Anchor, BadgeCheck, BarChart3, Bell, Building2, CalendarDays, ClipboardList, Compass, Landmark, LayoutGrid, Target, Users, FolderKanban, Handshake, Inbox, LifeBuoy, Lightbulb, Percent, UserCog, Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/format";
 
@@ -20,12 +20,14 @@ const ONLY: Record<string, Role[]> = {
   "/admin/finance": ["finance", "admin"],
   "/admin/company": ["admin"],
   "/admin/team": ["admin"],
+  "/admin/system": ["admin"],
 };
 const groups: { title: string; tone: keyof typeof TONES; items: Item[] }[] = [
   { title: "Overview", tone: "navy", items: [
     { href: "/admin", label: "Dashboard", icon: LayoutGrid },
     { href: "/admin/alerts", label: "Alerts", icon: Bell },
     { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+    { href: "/admin/system", label: "System health", icon: Activity },
     { href: "/admin/calendar", label: "Calendar", icon: CalendarDays },
   ] },
   { title: "Companies", tone: "green", items: [

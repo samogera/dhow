@@ -18,6 +18,8 @@ export function CenteredShell({ children, wide = false, logoHref = "/" }: { chil
         <Link href="/privacy" className="hover:text-ink">Privacy</Link>
         <span className="mx-2">·</span>
         <Link href="/terms" className="hover:text-ink">Terms</Link>
+        <span className="mx-2">·</span>
+        <Link href="/refunds" className="hover:text-ink">Refunds</Link>
         <p className="mt-2">© {new Date().getFullYear()} Dhow Partners · Nairobi, Kenya</p>
       </footer>
     </div>

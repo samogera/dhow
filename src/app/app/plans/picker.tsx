@@ -137,7 +137,7 @@ export function PlanPicker({ open = true, current, canPay, until, off }: { open?
 
       {/* 6. Reassurance */}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted">
-        <span className="flex items-center gap-1.5"><RotateCcw className="size-4" />Cancel anytime</span>
+        <a href="/refunds" className="flex items-center gap-1.5 underline-offset-2 hover:underline"><RotateCcw className="size-4" />Cancel anytime · Refund policy</a>
         <span className="flex items-center gap-1.5"><Smartphone className="size-4" />Pay by M-Pesa or card</span>
         <span className="flex items-center gap-1.5"><BellRing className="size-4" />No auto-renewal: we remind you first</span>
         <span className="flex items-center gap-1.5"><ShieldCheck className="size-4" />Free plan needs no payment</span>

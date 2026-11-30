@@ -109,7 +109,7 @@ export function PaystackCheckout({ fee }: { fee: number }) {
       <Button onClick={start} disabled={busy || !consent} className="w-full">
         <CreditCard className="size-4" /> {busy ? "Opening secure checkout…" : `Pay KSh ${fee.toLocaleString("en-KE")}`}
       </Button>
-      <p className="text-center text-xs text-ink/60">Secure checkout by Paystack. Pay with M-Pesa or card.</p>
+      <p className="text-center text-xs text-ink/60">Secure checkout by Paystack. Pay with M-Pesa or card. <a href="/refunds" target="_blank" className="underline underline-offset-2">Refund policy</a></p>
     </div>
   );
 }

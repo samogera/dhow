@@ -18,7 +18,11 @@ export const keys = {
   dojahBaseUrl: () => envAny("DOJAH_BASE_URL", "DOJAH_URL"),
   smilePartnerId: () => envAny("SMILE_ID_PARTNER_ID", "SMILEID_PARTNER_ID", "SMILE_PARTNER_ID"),
   smileApiKey: () => envAny("SMILE_ID_API_KEY", "SMILEID_API_KEY", "SMILE_API_KEY"),
-  paystackSecret: () => envAny("PAYSTACK_SECRET_KEY", "PAYSTACK_SECRET_KEY_TEST", "PAYSTACK_SECRET_KEY_LIVE", "PAYSTACK_SECRET"),
+  // Live key wins once the account is live; set PAYSTACK_MODE=test to fall back to the test key on purpose.
+  paystackSecret: () =>
+    process.env.PAYSTACK_MODE === "test"
+      ? envAny("PAYSTACK_SECRET_KEY_TEST", "PAYSTACK_SECRET_KEY", "PAYSTACK_SECRET")
+      : envAny("PAYSTACK_SECRET_KEY_LIVE", "PAYSTACK_SECRET_KEY", "PAYSTACK_SECRET", "PAYSTACK_SECRET_KEY_TEST"),
 };
 
 // Microsoft app (client) IDs are always GUIDs; secrets never are. Sort the saved values by shape,

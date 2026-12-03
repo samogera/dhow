@@ -43,7 +43,7 @@ function defs(): Def[] {
     { id: "database", name: "Database", group: "Data", what: "Companies, clients, invoices and tasks", configured: Boolean(SUPA && ANON), run: () => probe(`${SUPA}/rest/v1/`, { headers: { apikey: ANON } }, (s) => s < 500) },
     { id: "auth", name: "Sign-in", group: "Data", what: "Staff, member and client accounts", configured: Boolean(SUPA), run: () => probe(`${SUPA}/auth/v1/health`, { headers: { apikey: ANON } }, (s) => s === 200) },
     { id: "files", name: "Document storage", group: "Data", what: "Company documents (Cloudflare R2)", configured: r2, run: () => probe(r2Host, {}, (s) => s < 500) },
-    { id: "paystack", name: "Paystack", group: "Payments", what: "Card and M-Pesa checkout for members", configured: Boolean(ps), keyCheck: Boolean(ps),
+    { id: "paystack", name: "Paystack", group: "Payments", what: ps?.startsWith("sk_live_") ? "Live mode: real card and mobile money payments" : ps ? "Test mode: no real money moves" : "Card and mobile money checkout for members", configured: Boolean(ps), keyCheck: Boolean(ps),
       run: () => ps ? probe("https://api.paystack.co/balance", { headers: { Authorization: `Bearer ${ps}` } }, (s) => s === 200) : probe("https://api.paystack.co/") },
     { id: "mpesa", name: "M-Pesa (Daraja)", group: "Payments", what: "Direct M-Pesa payments", configured: mpesa, run: () => probe(`${mpesaHost}oauth/v1/generate?grant_type=client_credentials`, {}, (s) => s < 500) },
     { id: "email", name: "Email (Resend)", group: "Messages", what: "Member, client and staff emails", configured: Boolean(resend), keyCheck: Boolean(resend),

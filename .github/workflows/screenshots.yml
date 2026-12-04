@@ -50,7 +50,9 @@ jobs:
           node scripts/screenshots/shoot.mjs 2>&1 | tee /tmp/out/shoot.txt
       - name: End-to-end checks
         if: always()
-        run: MEMBERSHIP_INTAKE_KEY=e2e-intake-key node scripts/screenshots/e2e.mjs 2>&1 | tee /tmp/out/e2e.txt
+        run: |
+          set -a; . /tmp/supa.env; set +a
+          MEMBERSHIP_INTAKE_KEY=e2e-intake-key DATA_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= node scripts/screenshots/e2e.mjs 2>&1 | tee /tmp/out/e2e.txt
       - name: Publish to the screenshots branch
         if: always()
         run: |

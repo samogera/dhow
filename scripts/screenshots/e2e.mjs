@@ -2,6 +2,7 @@
 // and prints PASS / FAIL for each. Runs against the local app and local Supabase with demo data.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const BASE = "http://localhost:3000";
 const OUT = "shots";
@@ -416,6 +417,97 @@ async function visit(page, path, shotName) {
 }
 
 await browser.close();
+
+// ------------------------------------------------------------------ start a project → agreement → sign
+{
+  const pub = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await pub.newPage();
+  await check("Start a project: choose, fill in, send", async () => {
+    await go(page, `${BASE}/start`);
+    for (const t of ["Company registration", "Work permits and visas", "Foreign company coming to Kenya", "Within a month"]) await page.getByRole("button", { name: new RegExp(`^${t}`) }).first().click();
+    await page.locator("form button[aria-pressed]").filter({ hasText: /–|or more/ }).nth(2).click();
+    await page.fill('textarea[name="goals"]', "Trading in Nairobi by March with two staff on permits.");
+    await page.fill('input[name="name"]', "Lena Okafor");
+    await page.fill('input[name="company"]', "Baobab Solar GmbH");
+    await page.fill('input[name="email"]', "lena@baobab.test");
+    await page.screenshot({ path: `${OUT}/e2e-60-start-filled.png`, fullPage: true });
+    await page.getByRole("button", { name: "Send request" }).click();
+    await page.getByText("We have it").waitFor({ timeout: 10000 });
+    await page.screenshot({ path: `${OUT}/e2e-61-start-done.png`, fullPage: true });
+  });
+  await pub.close();
+
+  const { ctx, page: admin } = await signIn("admin@dhow.test");
+  let clientLink = null;
+  await check("the request arrives in Leads with everything filled in", async () => {
+    await go(admin, `${BASE}/admin/leads`);
+    await admin.getByRole("link", { name: "Baobab Solar GmbH" }).first().click();
+    await admin.getByText("What they asked for").waitFor({ timeout: 8000 });
+    await admin.getByText("Company registration, Work permits and visas").first().waitFor();
+    await admin.screenshot({ path: `${OUT}/e2e-62-lead.png`, fullPage: true });
+  });
+  await check("drafts fill the reply box", async () => {
+    await admin.getByRole("button", { name: "Budget doesn't fit" }).click();
+    const body = await admin.locator('textarea[name="body"]').inputValue();
+    if (!body.includes("Hi Lena")) throw new Error("draft not personalised");
+  });
+  await check("send the agreement with a 50% deposit", async () => {
+    await admin.fill('textarea[name="scope"]', "Register the company and get work permits for two staff. Balance due when the permits are issued.");
+    await admin.getByPlaceholder("e.g. Company registration").first().fill("Company registration and KRA PIN");
+    await admin.getByPlaceholder("KSh").first().fill("60000");
+    await admin.getByRole("button", { name: "+ Add a line" }).click();
+    await admin.getByPlaceholder("e.g. Company registration").nth(1).fill("Two work permits");
+    await admin.getByPlaceholder("KSh").nth(1).fill("90000");
+    await admin.getByRole("button", { name: "Send agreement and deposit invoice" }).click();
+    await admin.getByText("Waiting for signature").waitFor({ timeout: 10000 });
+    clientLink = await admin.getByRole("link", { name: "See their page" }).getAttribute("href");
+    await admin.screenshot({ path: `${OUT}/e2e-63-agreement-sent.png`, fullPage: true });
+  });
+
+  await check("client signs with a drawn signature and an email code, then sees the deposit", async () => {
+    if (!clientLink) throw new Error("no client link");
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const p = await c.newPage();
+    await go(p, clientLink.replace(/^https?:\/\/[^/]+/, BASE));
+    await p.getByText("Agreement to sign").waitFor({ timeout: 8000 });
+    if (await p.getByText("Invoice 0").count()) throw new Error("deposit invoice visible before signing");
+    await p.getByRole("button", { name: "Email me a code" }).click();
+    await p.getByText("Code sent to").waitFor({ timeout: 8000 });
+    // The real code went by email; in the test, set a known one directly.
+    const url = process.env.API_URL, key = process.env.SERVICE_ROLE_KEY;
+    const rows = await (await fetch(`${url}/rest/v1/agreements?status=eq.sent&select=id&order=created_at.desc&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })).json();
+    const id = rows[0].id;
+    const hash = createHash("sha256").update(`${id}:123456:${process.env.DATA_ENCRYPTION_KEY}`).digest("hex");
+    await fetch(`${url}/rest/v1/agreements?id=eq.${id}`, { method: "PATCH", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ otp_hash: hash }) });
+    await p.fill('input[name="name"]', "Lena Okafor");
+    await p.fill('input[name="title"]', "Managing Director");
+    const box = await p.locator("canvas").boundingBox();
+    await p.mouse.move(box.x + 20, box.y + 60); await p.mouse.down();
+    for (let i = 1; i < 12; i++) await p.mouse.move(box.x + 20 + i * 18, box.y + 60 + (i % 2 ? -18 : 18));
+    await p.mouse.up();
+    await p.check('input[name="agree"]');
+    await p.fill('input[name="code"]', "123456");
+    await p.screenshot({ path: `${OUT}/e2e-64-signing.png`, fullPage: true });
+    await p.getByRole("button", { name: "Sign the agreement" }).click();
+    await p.getByText("Agreement signed by Lena Okafor").waitFor({ timeout: 15000 });
+    await p.getByText(/Invoice \d+/).first().waitFor({ timeout: 8000 });
+    await p.getByText("Two work permits").first().waitFor();
+    await p.screenshot({ path: `${OUT}/e2e-65-signed.png`, fullPage: true });
+    const pdf = await p.request.get(await p.getByRole("link", { name: "Signed copy" }).getAttribute("href").then((h) => `${BASE}${h}`));
+    if (pdf.headers()["content-type"] !== "application/pdf") throw new Error("signed PDF didn't download");
+    await c.close();
+  });
+  await check("the lead is Won with a project and a balance invoice to raise", async () => {
+    await admin.reload();
+    await admin.getByText("Signed").first().waitFor({ timeout: 8000 });
+    await admin.getByRole("button", { name: "Balance invoice" }).click();
+    await admin.waitForURL(/\/admin\/finance\/invoices\//, { timeout: 10000 });
+    await admin.getByText("75,000").first().waitFor({ timeout: 8000 });
+    await admin.screenshot({ path: `${OUT}/e2e-66-balance-invoice.png`, fullPage: true });
+  });
+  await ctx.close();
+}
+
 const failed = results.filter((r) => r[0] === "FAIL");
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
 for (const f of failed) console.log("  FAIL", f[1], "-", f[2]);

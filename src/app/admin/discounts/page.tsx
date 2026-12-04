@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireStaff } from "@/lib/auth";
 import { ActionForm } from "@/components/forms";
 import { Card, PageHeader } from "@/components/ui";
+import { MembershipTabs } from "@/components/membership-tabs";
 import { saveDiscounts } from "@/actions/investors";
 import { loadDiscounts } from "@/lib/discounts";
 import { TIERS, TIER_ORDER } from "@/lib/plans";
@@ -13,7 +14,8 @@ export default async function Discounts() {
   const d = await loadDiscounts();
   return (
     <>
-      <PageHeader title="Discounts" sub="What each plan saves on event representation and on Dhow services. Members see their own discount." />
+      <PageHeader title="Memberships" sub="What each plan saves on event representation and on Dhow services. Members see their own discount." />
+      <MembershipTabs current="/admin/discounts" admin />
       <Card>
         <ActionForm action={saveDiscounts} submit="Save discounts" className="space-y-4">
           <div className="hidden grid-cols-[10rem_1fr_1fr_2fr] gap-3 text-xs font-medium tracking-wide text-muted uppercase sm:grid">

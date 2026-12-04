@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { Card, Empty, PageHeader, StatusBadge } from "@/components/ui";
+import { MembershipTabs } from "@/components/membership-tabs";
 import { setRequestStatus } from "@/actions/investors";
 import { cn, day } from "@/lib/format";
 import { SubmitButton } from "@/components/submit-button";
@@ -20,7 +21,8 @@ export default async function Requests({ searchParams }: { searchParams: Promise
   const rows = (data ?? []) as unknown as { id: string; kind: string; target_id: string; target_name: string | null; note: string | null; status: string; staff_note: string | null; created_at: string; organizations: { id: string; name: string } | null }[];
   return (
     <>
-      <PageHeader title="Member requests" sub="Introductions and event representation members asked for." />
+      <PageHeader title="Memberships" sub="Introductions and event representation members asked for." />
+      <MembershipTabs current="/admin/requests" admin={s.staffRole === "admin"} />
       <div className="mb-4 flex gap-1">
         {[["open", "Open"], ["closed", "Closed"]].map(([k, l]) => (
           <Link key={k} href={`/admin/requests?show=${k}`} className={cn("rounded-full px-4 py-2 text-sm", show === k ? "bg-navy-900 font-medium text-white" : "bg-white/70 text-ink/75 hover:bg-white")}>{l}</Link>

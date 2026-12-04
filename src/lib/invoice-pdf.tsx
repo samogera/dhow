@@ -13,6 +13,7 @@ export interface InvoiceForPdf {
   total_kes: number;
   paid_kes: number;
   notes: string | null;
+  etims_number?: string | null;
   client: { name: string; email: string | null; country: string | null };
   items: { description: string; quantity: number; unit_price_kes: number }[];
 }
@@ -59,17 +60,19 @@ function clean<T>(v: T): T {
   return v;
 }
 
-function InvoiceDoc({ inv: rawInv, issuer: rawIssuer, payUrl }: { inv: InvoiceForPdf; issuer: Issuer; payUrl?: string }) {
+export type ReceiptInfo = { amount: number; reference: string; method: string; date: string };
+
+function InvoiceDoc({ inv: rawInv, issuer: rawIssuer, payUrl, receipt }: { inv: InvoiceForPdf; issuer: Issuer; payUrl?: string; receipt?: ReceiptInfo }) {
   const inv = clean(rawInv), issuer = clean(rawIssuer);
   const balance = inv.total_kes - inv.paid_kes;
   return (
-    <Document title={`Invoice ${inv.number} - ${issuer.trading}`} author={issuer.name}>
+    <Document title={`${receipt ? "Receipt" : "Invoice"} ${inv.number} - ${issuer.trading}`} author={issuer.name}>
       <Page size="A4" style={s.page}>
         <View style={s.band}><View style={{ flex: 5, backgroundColor: NAVY }} /><View style={{ flex: 1, backgroundColor: MINT }} /></View>
 
         <View style={s.head}>
           <Image src={WORDMARK_NAVY_PNG} style={{ height: 20, width: 20 * WORDMARK_RATIO }} />
-          <Text style={s.title}>Invoice {inv.number}</Text>
+          <Text style={s.title}>{receipt ? `Receipt for invoice ${inv.number}` : `Invoice ${inv.number}`}</Text>
         </View>
 
         <View style={s.row}>
@@ -79,8 +82,16 @@ function InvoiceDoc({ inv: rawInv, issuer: rawIssuer, payUrl }: { inv: InvoiceFo
             {inv.client.email ? <Text style={s.muted}>{inv.client.email}</Text> : null}
           </View>
           <View style={{ width: 110 }}><Text style={s.label}>Issued</Text><Text>{d(inv.issue_date)}</Text></View>
-          <View style={{ width: 110 }}><Text style={s.label}>Due</Text><Text>{d(inv.due_date)}</Text></View>
+          <View style={{ width: 110 }}><Text style={s.label}>{receipt ? "Paid" : "Due"}</Text><Text>{d(receipt ? receipt.date : inv.due_date)}</Text></View>
         </View>
+        {inv.etims_number ? <Text style={[s.muted, { marginTop: 10 }]}>KRA eTIMS invoice no. {inv.etims_number}</Text> : null}
+        {receipt ? (
+          <View style={{ marginTop: 22, padding: 14, backgroundColor: "#eef7f5", borderRadius: 6 }} wrap={false}>
+            <Text style={s.label}>Payment received</Text>
+            <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 14, color: NAVY }}>{money(receipt.amount)}</Text>
+            <Text style={s.muted}>{receipt.method} · reference {receipt.reference} · {d(receipt.date)}</Text>
+          </View>
+        ) : null}
 
         <View style={s.th}>
           <Text style={[s.thText, s.c1]}>Description</Text><Text style={[s.thText, s.c2]}>Qty</Text><Text style={[s.thText, s.c3]}>Price</Text><Text style={[s.thText, s.c4]}>Amount</Text>
@@ -98,10 +109,10 @@ function InvoiceDoc({ inv: rawInv, issuer: rawIssuer, payUrl }: { inv: InvoiceFo
           <View style={s.tline}><Text style={s.muted}>Subtotal</Text><Text>{money(inv.subtotal_kes)}</Text></View>
           {inv.vat_rate > 0 ? <View style={s.tline}><Text style={s.muted}>VAT {inv.vat_rate}%</Text><Text>{money(inv.vat_kes)}</Text></View> : null}
           {inv.paid_kes > 0 ? <View style={s.tline}><Text style={s.muted}>Paid</Text><Text>- {money(inv.paid_kes)}</Text></View> : null}
-          <View style={s.grand}><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 11 }}>Amount due</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 13, color: NAVY }}>{money(balance)}</Text></View>
+          <View style={s.grand}><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 11 }}>{receipt ? "Balance remaining" : "Amount due"}</Text><Text style={{ fontFamily: "Helvetica-Bold", fontSize: 13, color: NAVY }}>{money(balance)}</Text></View>
         </View>
 
-        {issuer.bank.account_no || issuer.paybill.number ? (
+        {!receipt && (issuer.bank.account_no || issuer.paybill.number) ? (
           <View style={s.pay} wrap={false}>
             {issuer.bank.account_no ? (
               <View style={s.payCol}>
@@ -139,4 +150,8 @@ function InvoiceDoc({ inv: rawInv, issuer: rawIssuer, payUrl }: { inv: InvoiceFo
 
 export function renderInvoicePdf(inv: InvoiceForPdf, issuer: Issuer, payUrl?: string) {
   return renderToBuffer(<InvoiceDoc inv={inv} issuer={issuer} payUrl={payUrl} />);
+}
+
+export function renderReceiptPdf(inv: InvoiceForPdf, issuer: Issuer, receipt: ReceiptInfo) {
+  return renderToBuffer(<InvoiceDoc inv={inv} issuer={issuer} receipt={receipt} />);
 }

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { after } from "next/server";
+import { sendInvoiceReceipt } from "@/lib/receipts";
 import { friendlyError } from "@/lib/form-errors";
 import { staffOrNull } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -166,6 +167,7 @@ export async function setLeadStatus(fd: FormData) {
   if (!p.success) return;
   await s.supabase.from("leads").update({ status: p.data.status }).eq("id", p.data.id);
   revalidatePath("/admin/leads");
+  revalidatePath(`/admin/leads/${p.data.id}`);
 }
 
 /** A won lead becomes a client in one click. */
@@ -452,6 +454,7 @@ export async function recordPayment(_: ActionState, fd: FormData): Promise<Actio
   if (inv?.status === "draft") await s.supabase.from("invoices").update({ status: "sent" }).eq("id", p.data.invoice_id);
   const { error } = await s.supabase.from("invoice_payments").insert(p.data);
   if (error) return { error: error.message };
+  after(() => sendInvoiceReceipt(p.data.invoice_id, { amount: p.data.amount_kes, reference: p.data.reference || "—", method: p.data.method, date: p.data.paid_on }).catch(() => undefined));
   revalidatePath(`/admin/finance/invoices/${p.data.invoice_id}`);
   revalidatePath("/admin/finance");
   return { ok: `Recorded ${kes(p.data.amount_kes)}.` };

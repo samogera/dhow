@@ -14,23 +14,29 @@ async function log(row: { org_id?: string | null; channel: "email" | "sms"; temp
 }
 
 export async function sendEmail(opts: Log & {
-  to: string; subject: string; html: string; replyTo?: string;
+  to: string; subject: string; html: string; replyTo?: string; from?: string; text?: string;
   attachments?: { filename: string; content: Buffer }[];
 }) {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return log({ org_id: opts.orgId, channel: "email", template: opts.template, to_address: opts.to, status: "skipped", error: "RESEND_API_KEY not set" });
+  if (!key) {
+    await log({ org_id: opts.orgId, channel: "email", template: opts.template, to_address: opts.to, status: "skipped", error: "RESEND_API_KEY not set" });
+    return { error: "Email isn't set up (RESEND_API_KEY)." };
+  }
   try {
     const { data, error } = await new Resend(key).emails.send({
-      from: process.env.EMAIL_FROM ?? "Dhow Partners <hello@dhowpartners.com>",
+      from: opts.from ?? process.env.EMAIL_FROM ?? "Dhow Partners <hello@dhowpartners.com>",
       to: opts.to,
       subject: opts.subject,
       html: opts.html,
+      text: opts.text,
       replyTo: opts.replyTo,
       attachments: opts.attachments,
     });
     await log({ org_id: opts.orgId, channel: "email", template: opts.template, to_address: opts.to, status: error ? "failed" : "sent", provider_id: data?.id, error: error?.message });
+    return { id: data?.id, error: error?.message };
   } catch (e) {
     await log({ org_id: opts.orgId, channel: "email", template: opts.template, to_address: opts.to, status: "failed", error: (e as Error).message });
+    return { error: (e as Error).message };
   }
 }
 

@@ -8,6 +8,7 @@ import { kes } from "@/lib/format";
 import { safeEqual } from "@/lib/crypto";
 import { appUrl } from "@/lib/app-url";
 import { paymentReceipt } from "@/lib/member-emails";
+import { sendInvoiceReceipt } from "@/lib/receipts";
 
 // Paystack references: "DV-<payment id>" for verification fees, "DM-<tier><period>-<payment id>" for membership,
 // "INV-<invoice id>-<time>" for client invoices.
@@ -130,6 +131,7 @@ async function confirmInvoicePayment(reference: string, tx: Awaited<ReturnType<t
         { label: "Open invoice", href: `${appUrl()}/admin/finance/invoices/${inv.id}` }).catch(() => undefined);
     }
     if (inv.status === "draft") await db.from("invoices").update({ status: "sent" }).eq("id", inv.id).eq("status", "draft");
+    await sendInvoiceReceipt(inv.id, { amount, reference: receipt, method: channelLabel(tx.channel), date: (tx.paid_at ?? new Date().toISOString()).slice(0, 10) }, tx.customer?.email).catch(() => undefined);
     await notifyStaff(["finance", "admin"], `Invoice ${inv.number} paid online`, [`${kes(amount)} received by ${channelLabel(tx.channel)} through Paystack.`, `Reference: ${receipt}`],
       { label: "Open invoice", href: `${appUrl()}/admin/finance/invoices/${inv.id}` }).catch(() => undefined);
   }

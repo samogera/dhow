@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireStaff, seesMoney } from "@/lib/auth";
 import { ActionForm } from "@/components/forms";
 import { Drawer } from "@/components/drawer";
@@ -58,8 +59,9 @@ export default async function Leads() {
               <div className="space-y-2">
                 {items.map((l) => (
                   <article key={l.id} className="rounded-3xl bg-white p-4">
-                    <p className="text-sm font-medium">{l.name}</p>
-                    {l.company ? <p className="text-xs text-muted">{l.company}</p> : null}
+                    <Link href={`/admin/leads/${l.id}`} className="text-sm font-medium hover:underline">{l.company ?? l.name}</Link>
+                    {l.company ? <p className="text-xs text-muted">{l.name}</p> : null}
+                    {l.services?.length ? <p className="mt-1 text-xs text-ink/70">{l.services.slice(0, 3).join(", ")}</p> : null}
                     {money && l.est_value_kes ? <p className="num mt-2 text-sm font-semibold">{kes(l.est_value_kes)}</p> : null}
                     {l.next_step ? <p className="mt-2 text-xs text-ink/70">{l.next_step}</p> : null}
                     {l.next_step_date ? <p className={l.next_step_date < today ? "mt-1 text-xs font-medium text-bad" : "mt-1 text-xs text-muted"}>Next: {day(l.next_step_date)}</p> : null}
@@ -107,7 +109,7 @@ export default async function Leads() {
           <CardHeader title="Closed" sub="Won and lost" />
           <ul className="divide-y divide-line text-sm">
             {(leads ?? []).filter((l) => l.status === "won" || l.status === "lost").map((l) => (
-              <li key={l.id} className="flex justify-between py-3"><span>{l.company ?? l.name}</span><span className={l.status === "won" ? "text-good" : "text-muted"}>{label(l.status)}</span></li>
+              <li key={l.id} className="flex justify-between py-3"><Link href={`/admin/leads/${l.id}`} className="hover:underline">{l.company ?? l.name}</Link><span className={l.status === "won" ? "text-good" : "text-muted"}>{label(l.status)}</span></li>
             ))}
           </ul>
         </Card>

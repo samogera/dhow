@@ -63,6 +63,7 @@ export interface PaystackTransaction {
   gateway_response?: string;
   paid_at?: string | null;
   metadata?: Record<string, unknown> | string | null;
+  customer?: { email?: string | null } | null;
 }
 
 export async function verifyTransaction(reference: string) {

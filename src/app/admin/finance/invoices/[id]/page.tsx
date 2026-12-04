@@ -9,6 +9,8 @@ import { ActionForm, ConfirmSubmit } from "@/components/forms";
 import { ButtonAnchor, Card, CardHeader, Field, Input, Select, StatusBadge } from "@/components/ui";
 import { day, kes } from "@/lib/format";
 import { cancelInvoice, deleteInvoice, recordPayment, sendInvoice } from "@/actions/admin";
+import { saveEtimsNumber } from "@/actions/projects-flow";
+import { SubmitButton } from "@/components/submit-button";
 import { paystackConfigured } from "@/lib/paystack";
 import { invoicePayUrl } from "@/lib/payments";
 
@@ -70,6 +72,15 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
               <p className="mt-2 text-xs text-muted">This link is included in the invoice email. You can also send it on WhatsApp.</p>
             </Card>
           ) : null}
+
+          <Card>
+            <CardHeader title="KRA eTIMS" sub="If you issued this invoice on eTIMS, add its number. It then shows on the invoice and receipt." />
+            <form action={saveEtimsNumber} className="flex gap-2">
+              <input type="hidden" name="id" value={inv.id} />
+              <input name="etims_number" defaultValue={inv.etims_number ?? ""} placeholder="eTIMS invoice number" aria-label="eTIMS invoice number" className="field flex-1" />
+              <SubmitButton className="rounded-full bg-navy-900 px-4 text-sm font-medium text-white">Save</SubmitButton>
+            </form>
+          </Card>
 
           <Card>
             <CardHeader title="Payments" />

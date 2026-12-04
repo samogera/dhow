@@ -18,9 +18,11 @@ export default async function PayInvoice({ params, searchParams }: { params: Pro
 
   const result = reference ? await confirmPaystack(reference).catch(() => null) : null;
   const { data: inv } = await createAdminClient().from("invoices")
-    .select("id, number, status, due_date, total_kes, paid_kes, clients(name, email)").eq("id", id).maybeSingle();
+    .select("id, number, status, due_date, total_kes, paid_kes, agreement_id, clients(name, email, portal_token)").eq("id", id).maybeSingle();
   if (!inv || inv.status === "draft") notFound();
-  const client = inv.clients as unknown as { name: string; email: string | null } | null;
+  const { data: ag } = inv.agreement_id ? await createAdminClient().from("agreements").select("status").eq("id", inv.agreement_id).maybeSingle() : { data: null };
+  const unsigned = Boolean(ag && ag.status !== "signed");
+  const client = inv.clients as unknown as { name: string; email: string | null; portal_token: string | null } | null;
   const balance = Number(inv.total_kes) - Number(inv.paid_kes);
   const issuer = await loadIssuer();
 
@@ -41,6 +43,11 @@ export default async function PayInvoice({ params, searchParams }: { params: Pro
         </div>
       ) : inv.status === "cancelled" ? (
         <p className="mt-8 text-center text-muted">This invoice was cancelled.</p>
+      ) : unsigned ? (
+        <div className="mt-8 text-center">
+          <p className="text-muted">Please sign the agreement first. The invoice can be paid straight after.</p>
+          {client?.portal_token ? <a href={`/client/${client.portal_token}`} className="mt-4 inline-block rounded-full bg-navy-900 px-5 py-2.5 text-sm font-medium text-white">Open your project page</a> : null}
+        </div>
       ) : (
         <>
           <dl className="mt-8 space-y-2 rounded-2xl bg-sunken p-5 text-sm">

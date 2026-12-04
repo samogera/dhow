@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { loadIssuer } from "@/lib/dhow-profile";
 import { ClientReviewForm } from "./review";
 import { ClientWork } from "@/components/client-work";
+import { ClientAgreements } from "@/components/client-agreements";
 import { HelpForm } from "@/components/help-form";
 
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
@@ -37,6 +38,7 @@ export default async function ClientPortal({ params }: { params: Promise<{ token
           <h1 className="mt-1 text-3xl font-semibold tracking-tight text-navy-900">{c.name}</h1>
         </div>
 
+        <ClientAgreements clientId={c.id} token={token} email={c.email} />
         <ClientWork clientId={c.id} token={token} />
 
         <section className="card">

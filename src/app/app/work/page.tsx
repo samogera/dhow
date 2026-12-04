@@ -4,6 +4,7 @@ import { requireMember } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/ui";
 import { ClientWork } from "@/components/client-work";
+import { ClientAgreements } from "@/components/client-agreements";
 import { ClientReviewForm } from "@/app/client/[token]/review";
 import { atLeast } from "@/lib/plans";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Our work" };
 export default async function OurWork() {
   const { org } = await requireMember();
   const db = createAdminClient();
-  const { data: client } = await db.from("clients").select("id, portal_token").eq("org_id", org.id).order("created_at").limit(1).maybeSingle();
+  const { data: client } = await db.from("clients").select("id, portal_token, email").eq("org_id", org.id).order("created_at").limit(1).maybeSingle();
   if (!client && !atLeast(org, "enterprise")) {
     return (
       <>
@@ -34,6 +35,7 @@ export default async function OurWork() {
       <PageHeader title="Our work" sub="Your projects with Dhow, how far along they are, and your invoices." />
       {client ? (
         <div className="mx-auto max-w-4xl space-y-5">
+          {client.portal_token ? <ClientAgreements clientId={client.id} token={client.portal_token} email={client.email ?? null} /> : null}
           <ClientWork clientId={client.id} token={client.portal_token} />
           {partners.length ? (
             <section className="card">

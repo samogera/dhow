@@ -6,7 +6,7 @@ import type { InvoiceForPdf } from "@/lib/invoice-pdf";
 export async function loadInvoice(db: SupabaseClient, id: string): Promise<(InvoiceForPdf & { id: string; status: string; client_id: string }) | null> {
   const { data } = await db
     .from("invoices")
-    .select("id, number, status, client_id, issue_date, due_date, vat_rate, subtotal_kes, vat_kes, total_kes, paid_kes, notes, clients(name, email, country), invoice_items(description, quantity, unit_price_kes, sort)")
+    .select("id, number, status, client_id, issue_date, due_date, vat_rate, subtotal_kes, vat_kes, total_kes, paid_kes, notes, etims_number, clients(name, email, country), invoice_items(description, quantity, unit_price_kes, sort)")
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
@@ -24,6 +24,7 @@ export async function loadInvoice(db: SupabaseClient, id: string): Promise<(Invo
     total_kes: Number(row.total_kes),
     paid_kes: Number(row.paid_kes),
     notes: row.notes,
+    etims_number: row.etims_number,
     client: row.clients,
     items: [...row.invoice_items]
       .sort((a: { sort: number }, b: { sort: number }) => a.sort - b.sort)

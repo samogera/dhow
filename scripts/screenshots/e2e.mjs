@@ -277,7 +277,7 @@ async function visit(page, path, shotName) {
     await p.getByRole("button", { name: "Sign the agreement" }).click();
     await p.getByText("Agreement signed by Lena Okafor").waitFor({ timeout: 15000 });
     await p.getByText(/Invoice \d+/).first().waitFor({ timeout: 8000 });
-    await p.getByText("Two work permits").first().waitFor();
+    await p.locator("section", { hasText: "Progress" }).getByText("Two work permits").first().waitFor({ timeout: 10000 });
     await p.screenshot({ path: `${OUT}/e2e-65-signed.png`, fullPage: true });
     const pdf = await p.request.get(await p.getByRole("link", { name: "Signed copy" }).getAttribute("href").then((h) => `${BASE}${h}`));
     if (pdf.headers()["content-type"] !== "application/pdf") throw new Error("signed PDF didn't download");

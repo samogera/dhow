@@ -211,6 +211,7 @@ async function visit(page, path, shotName) {
     await go(page, `${BASE}/start`);
     for (const t of ["Company registration", "Work permits and visas", "Foreign company coming to Kenya", "Within a month"]) await page.getByRole("button", { name: new RegExp(`^${t}`) }).first().click();
     await page.locator("form button[aria-pressed]").filter({ hasText: /–|or more/ }).nth(2).click();
+    await page.fill('input[name="country"]', "Germany");
     await page.fill('textarea[name="goals"]', "Trading in Nairobi by March with two staff on permits.");
     await page.fill('input[name="name"]', "Lena Okafor");
     await page.fill('input[name="company"]', "Baobab Solar GmbH");

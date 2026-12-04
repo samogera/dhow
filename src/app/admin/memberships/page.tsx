@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Memberships" };
 export default async function Memberships() {
   const s = await requireStaff();
   const { data } = await s.supabase.from("organizations")
-    .select("id, name, plan, plan_period, plan_until, plan_cancelled_at")
+    .select("id, name, plan, plan_period, plan_until, plan_cancelled_at, verification_status")
     .neq("plan", "free").order("plan_until", { ascending: true, nullsFirst: false });
   const members = (data ?? []).filter((o) => tierOf(o) !== "free");
 

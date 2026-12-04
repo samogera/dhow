@@ -29,6 +29,7 @@ export default async function Members({ searchParams }: { searchParams: Promise<
     .select("id, name, sector, country, plan, verification_status, verified_until, created_at, logo_url, tagline")
     .order("created_at", { ascending: false }).limit(1000);
   if (q) query = query.ilike("name", `%${q.replace(/[%_,()]/g, "")}%`);
+  const { count: waiting } = await s.supabase.from("verifications").select("id", { count: "exact", head: true }).in("status", ["in_review", "pending"]);
   const [{ data: orgs }, { data: apps }] = await Promise.all([
     query,
     s.supabase.from("applications").select("org_id, submitted_at").neq("status", "draft"),
@@ -57,6 +58,11 @@ export default async function Members({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHeader title="Companies" sub={`${all.length} companies on Dhow · ${all.filter((o) => o.plan !== "free").length} paying members`}>
+        {s.staffRole !== "employee" ? (
+          <Link href="/admin/reviews" className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-4 py-2 text-sm font-medium text-white">
+            Verification to review{waiting ? <span className="rounded-full bg-white/20 px-2 text-xs">{waiting}</span> : null}
+          </Link>
+        ) : null}
         <form className="flex">
           <input type="hidden" name="f" value={f} />
           <input name="q" defaultValue={q} placeholder="Search by name" aria-label="Search companies" className="field w-full rounded-full py-2 sm:w-64" />

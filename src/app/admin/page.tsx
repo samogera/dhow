@@ -89,7 +89,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
           <ColumnChart data={months.map(({ label, value }) => ({ label, value }))} money label="Money received per month" />
         </Card>
         <Card>
-          <CardHeader title="Companies" sub="By verification status" href="/admin/analytics" />
+          <CardHeader title="Companies" sub="By verification status" href="/admin/members" />
           <Donut center={String(orgs.data?.length ?? 0)} sub="companies" empty="No companies yet." rows={[
             { label: "Verified", value: vs(["verified"]), color: "var(--color-green)", href: "/admin/members?f=verified" },
             { label: "In review", value: vs(["pending"]), color: "var(--color-amber)", href: "/admin/members?f=pending" },

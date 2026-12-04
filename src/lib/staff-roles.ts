@@ -5,7 +5,7 @@ export const STAFF_ROLES: { value: StaffRole; label: string; note: string; can: 
   {
     value: "employee", label: "Employee",
     note: "Adds and updates clients, leads, projects and tasks. Can't delete, change the Dhow profile or see money. Finished tasks go to someone else to check.",
-    can: ["Add and update clients, leads, partners and projects", "Work on your tasks and send them for review when done", "Use the calendar, ideas and help guides"],
+    can: ["Add and update clients, leads, partners and projects", "Work on your tasks and send them for review when done", "Use the calendar and help guides"],
     cannot: ["Delete records", "See invoices, payments or bills", "Change the Dhow profile, plans or staff access"],
   },
   {

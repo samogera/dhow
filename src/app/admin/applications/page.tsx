@@ -35,7 +35,9 @@ export default async function Applications({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="Membership applications" sub={`From dhowpartners.com/apply. Applications close ${day(closes)}: ${open ? "outcome emails go out automatically that morning" : "outcome emails now go out each morning"}, and next steps 3 days after a congratulations.`} />
+      <PageHeader title="Membership applications" sub={`From dhowpartners.com/apply. Applications close ${day(closes)}: ${open ? "outcome emails go out automatically that morning" : "outcome emails now go out each morning"}, and next steps 3 days after a congratulations.`}>
+        <Link href="/admin/discounts" className="text-sm font-medium text-navy-700 hover:underline">Plan discounts →</Link>
+      </PageHeader>
       <div className="no-scrollbar mb-4 flex gap-1 overflow-x-auto">
         {["all", "new", "accepted", "waitlisted", "declined", "joined"].map((k) => (
           <Link key={k} href={`/admin/applications${k === "all" ? "" : `?show=${k}`}`} className={cn("flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm", show === k ? "bg-navy-900 font-medium text-white" : "bg-white/70 text-ink/75 hover:bg-white")}>

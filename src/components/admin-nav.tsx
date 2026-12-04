@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity, Anchor, BadgeCheck, BarChart3, Bell, Building2, CalendarDays, ClipboardList, Compass, Landmark, LayoutGrid, Target, Users, FolderKanban, Handshake, Inbox, LifeBuoy, Lightbulb, Percent, UserCog, Wallet,
+  Anchor, Building2, CalendarDays, ClipboardList, Compass, Landmark, LayoutGrid, Target, Users, FolderKanban, Handshake, Inbox, LifeBuoy, UserCog, Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/format";
 
@@ -14,29 +14,20 @@ type Item = { href: string; label: string; icon?: typeof Anchor; img?: string; l
 type Role = "employee" | "reviewer" | "finance" | "admin";
 // Who sees each page. Unlisted pages are for every staff member.
 const ONLY: Record<string, Role[]> = {
-  "/admin/analytics": ["reviewer", "finance", "admin"],
-  "/admin/reviews": ["reviewer", "finance", "admin"],
-  "/admin/discounts": ["admin"],
   "/admin/finance": ["finance", "admin"],
   "/admin/company": ["admin"],
   "/admin/team": ["admin"],
-  "/admin/system": ["admin"],
 };
 const groups: { title: string; tone: keyof typeof TONES; items: Item[] }[] = [
   { title: "Overview", tone: "navy", items: [
     { href: "/admin", label: "Dashboard", icon: LayoutGrid },
-    { href: "/admin/alerts", label: "Alerts", icon: Bell },
-    { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-    { href: "/admin/system", label: "System health", icon: Activity },
     { href: "/admin/calendar", label: "Calendar", icon: CalendarDays },
   ] },
   { title: "Companies", tone: "green", items: [
-    { href: "/admin/reviews", label: "Verification", icon: BadgeCheck },
     { href: "/admin/members", label: "Companies", icon: Building2 },
-    { href: "/admin/opportunities", label: "Opportunities", icon: Compass },
     { href: "/admin/applications", label: "Membership applications", icon: ClipboardList },
     { href: "/admin/requests", label: "Member requests", icon: Inbox },
-    { href: "/admin/discounts", label: "Plan discounts", icon: Percent },
+    { href: "/admin/opportunities", label: "Opportunities", icon: Compass },
     { href: "/admin/investors", label: "Investors", icon: Landmark },
   ] },
   { title: "Clients and work", tone: "amber", items: [
@@ -44,7 +35,6 @@ const groups: { title: string; tone: keyof typeof TONES; items: Item[] }[] = [
     { href: "/admin/clients", label: "Clients", icon: Users },
     { href: "/admin/partners", label: "Partners", icon: Handshake },
     { href: "/admin/projects", label: "Projects", icon: FolderKanban },
-    { href: "/admin/ideas", label: "Ideas", icon: Lightbulb },
   ] },
   { title: "Money", tone: "mint", items: [{ href: "/admin/finance", label: "Finance", icon: Wallet }] },
   { title: "Dhow", tone: "slate", items: [

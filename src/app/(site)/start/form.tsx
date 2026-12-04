@@ -37,7 +37,7 @@ export function StartForm({ currencies, currency: initialCurrency, bands, countr
       <div className="mt-12 max-w-2xl rounded-3xl border border-line bg-white p-8 sm:p-10">
         <CheckCircle2 className="size-10 text-green" />
         <h2 className="mt-5 text-2xl font-semibold text-navy-900">Thank you, {state.name}. We have it.</h2>
-        <p className="mt-3 text-muted">Your reference is <b className="text-ink">{state.ref}</b>. We've emailed you a copy. Here's what happens next:</p>
+        <p className="mt-3 text-muted">Your reference is <b className="text-ink">{state.ref}</b>. We&apos;ve emailed you a copy. Here&apos;s what happens next:</p>
         <ol className="mt-6 space-y-4">
           {["We read your request and reply within one working day, with questions or an honest answer on whether we can help.",
             "Once we agree on scope and price, you get a short agreement to read and sign online.",
@@ -72,7 +72,7 @@ export function StartForm({ currencies, currency: initialCurrency, bands, countr
 
         <H n={2}>About you</H>
         {CLIENT_TYPES.map((t) => <Choice key={t} on={type === t} onClick={() => setType(t)}>{t}</Choice>)}
-        <label className="mt-5 block"><span className="label">Where you're based</span><input name="country" defaultValue={country} required placeholder="Country" className="field mt-1.5" autoComplete="country-name" /></label>
+        <label className="mt-5 block"><span className="label">Where you&apos;re based</span><input name="country" defaultValue={country} required placeholder="Country" className="field mt-1.5" autoComplete="country-name" /></label>
 
         <H n={3}>Goals <span className="font-normal normal-case tracking-normal">(optional)</span></H>
         <textarea name="goals" rows={3} className="field" placeholder="What would a good result look like? For example: trading in Nairobi by March, with a local bank account and two staff on work permits." />
@@ -86,7 +86,7 @@ export function StartForm({ currencies, currency: initialCurrency, bands, countr
           <select value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="Currency" className="rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink">
             {currencies.map((c) => <option key={c}>{c}</option>)}
           </select>
-          <span className="hidden sm:inline">· approximate, at today's rate</span>
+          <span className="hidden sm:inline">· approximate, at today&apos;s rate</span>
         </div>
         {(bands[currency] ?? []).map((b, i) => <Choice key={i} on={budget === String(i)} onClick={() => setBudget(String(i))}>{b}</Choice>)}
         <Choice on={budget === "unsure"} onClick={() => setBudget("unsure")}>Not sure yet</Choice>

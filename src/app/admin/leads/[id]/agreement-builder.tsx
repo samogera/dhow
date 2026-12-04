@@ -22,7 +22,7 @@ export function AgreementBuilder({ leadId, title, partners }: { leadId: string; 
       <input type="hidden" name="lead_id" value={leadId} />
       <input type="hidden" name="items" value={JSON.stringify(lines.filter((l) => l.description.trim()).map((l) => ({ description: l.description, amount: Number(l.amount) || 0, partner_id: l.partner_id || null })))} />
       <label className="block"><span className="label">Title</span><input name="title" defaultValue={title} required className="field mt-1.5" /></label>
-      <label className="block"><span className="label">Scope: what's included, and when the balance is due</span>
+      <label className="block"><span className="label">Scope: what&apos;s included, and when the balance is due</span>
         <textarea name="scope" rows={5} required className="field mt-1.5" placeholder={"Register the company with BRS, get the KRA PIN and the Nairobi business permit, and open a bank account.\nBalance due when the business permit is issued."} /></label>
 
       <div>
@@ -42,7 +42,7 @@ export function AgreementBuilder({ leadId, title, partners }: { leadId: string; 
         </div>
         <button type="button" onClick={() => setLines((ls) => [...ls, { description: "", amount: "", partner_id: "" }])} className="mt-2 text-sm font-medium text-navy-700">+ Add a line</button>
         <p className="mt-2 text-sm">Total <b className="num">{kes(total)}</b>{Number(deposit) > 0 ? <span className="text-muted"> · deposit {kes(Math.round(total * Number(deposit)) / 100)}</span> : null}</p>
-        <p className="text-xs text-muted">Each line becomes a task on the project, so the client's progress bar follows real work. Partners are never shown to the client.</p>
+        <p className="text-xs text-muted">Each line becomes a task on the project, so the client&apos;s progress bar follows real work. Partners are never shown to the client.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">

@@ -30,7 +30,7 @@ export function Composer({ leadId, drafts, to }: { leadId: string; drafts: Draft
       <p className="text-xs text-muted">To {to ?? "(no email on this lead)"} · from you at Dhow Partners. Your name and title are added at the end.</p>
       <input name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Subject" className="field" />
       <textarea name="body" value={body} onChange={(e) => setBody(e.target.value)} rows={14} aria-label="Message" className="field font-[inherit] leading-relaxed" />
-      <p className="text-xs text-muted">Fill in or delete anything in [square brackets]; it won't send while one is left.</p>
+      <p className="text-xs text-muted">Fill in or delete anything in [square brackets]; it won&apos;t send while one is left.</p>
       {state?.error ? <p role="alert" className="rounded-2xl bg-bad/10 px-4 py-3 text-sm text-bad">{state.error}</p> : null}
       {state?.ok ? <p className="rounded-2xl bg-mint-100 px-4 py-3 text-sm text-green">{state.ok}</p> : null}
       <button disabled={pending || !to} className="rounded-full bg-navy-900 px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{pending ? "Sending…" : "Send email"}</button>

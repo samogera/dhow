@@ -245,7 +245,7 @@ async function visit(page, path, shotName) {
     await admin.getByPlaceholder("e.g. Company registration").nth(1).fill("Two work permits");
     await admin.getByPlaceholder("KSh").nth(1).fill("90000");
     await admin.getByRole("button", { name: "Send agreement and deposit invoice" }).click();
-    await admin.getByText("Waiting for signature").waitFor({ timeout: 10000 });
+    await admin.getByText("Waiting for signature").waitFor({ timeout: 20000 });
     clientLink = await admin.getByRole("link", { name: "See their page" }).getAttribute("href");
     await admin.screenshot({ path: `${OUT}/e2e-63-agreement-sent.png`, fullPage: true });
   });

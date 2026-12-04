@@ -46,7 +46,7 @@ export async function sendLeadMessage(_: ActionState, fd: FormData): Promise<Act
   if (r && "error" in r && r.error && !("id" in r && r.id)) return { error: `The email didn't send: ${r.error}` };
   await db.from("lead_messages").insert({ lead_id: lead.id, direction: "out", subject: p.data.subject, body: p.data.body, to_email: lead.email, sent_by: s.user.id, provider_id: (r as { id?: string })?.id ?? null });
   await db.from("leads").update({ last_contact: today(), ...(lead.status === "new" ? { status: "contacted" } : {}) }).eq("id", lead.id);
-  revalidatePath(`/admin/leads/${lead.id}`);
+  // No revalidatePath here: the form refreshes the page itself, which keeps the button from hanging.
   return { ok: `Sent to ${lead.email}.` };
 }
 
@@ -134,7 +134,6 @@ export async function createAgreement(_: ActionState, fd: FormData): Promise<Act
   });
   await db.from("lead_messages").insert({ lead_id: lead.id, direction: "out", subject, body: `${body}\n\n[Agreement link sent: ${v.title}, total ${kes(total)}]`, to_email: lead.email, sent_by: s.user.id, provider_id: (r as { id?: string })?.id ?? null });
   await db.from("leads").update({ status: "plan_sent", last_contact: today(), est_value_kes: total }).eq("id", lead.id);
-  revalidatePath(`/admin/leads/${lead.id}`);
   return { ok: `Agreement sent to ${lead.email}.` };
 }
 

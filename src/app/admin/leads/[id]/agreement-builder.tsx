@@ -1,6 +1,5 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createAgreement } from "@/actions/projects-flow";
 import type { ActionState } from "@/components/forms";
 import { kes } from "@/lib/format";
@@ -9,11 +8,11 @@ type Line = { description: string; amount: string; partner_id: string };
 
 /** What was agreed, line by line. Each line can be done by Dhow or a partner (only you see that). */
 export function AgreementBuilder({ leadId, title, partners }: { leadId: string; title: string; partners: { id: string; name: string }[] }) {
-  const router = useRouter();
   const [state, act, pending] = useActionState<ActionState, FormData>(createAgreement, undefined);
   const [lines, setLines] = useState<Line[]>([{ description: "", amount: "", partner_id: "" }]);
   const [deposit, setDeposit] = useState("50");
-  useEffect(() => { if (state?.ok) router.refresh(); }, [state, router]);
+  // A full load so the page shows the sent agreement straight away.
+  useEffect(() => { if (state?.ok) window.location.assign(`/admin/leads/${leadId}?tab=agreement`); }, [state, leadId]);
   const total = lines.reduce((n, l) => n + (Number(l.amount) || 0), 0);
   const set = (i: number, k: keyof Line, v: string) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, [k]: v } : l)));
 
@@ -29,11 +28,11 @@ export function AgreementBuilder({ leadId, title, partners }: { leadId: string; 
         <span className="label">Fees</span>
         <div className="mt-1.5 space-y-2">
           {lines.map((l, i) => (
-            <div key={i} className="space-y-2 rounded-2xl bg-sunken/50 p-2.5">
-              <input value={l.description} onChange={(e) => set(i, "description", e.target.value)} placeholder="e.g. Company registration" aria-label="Description" className="field bg-white" />
-              <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 sm:grid-cols-[180px_220px_auto]">
-                <input value={l.amount} onChange={(e) => set(i, "amount", e.target.value)} type="number" min="0" step="any" placeholder="KSh" aria-label="Amount" className="field bg-white" />
-                <select value={l.partner_id} onChange={(e) => set(i, "partner_id", e.target.value)} aria-label="Done by" className="field bg-white">
+            <div key={i} className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center">
+              <input value={l.description} onChange={(e) => set(i, "description", e.target.value)} placeholder="e.g. Company registration" aria-label="Description" className="field" />
+              <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 sm:grid-cols-[150px_190px_auto]">
+                <input value={l.amount} onChange={(e) => set(i, "amount", e.target.value)} type="number" min="0" step="any" placeholder="KSh" aria-label="Amount" className="field" />
+                <select value={l.partner_id} onChange={(e) => set(i, "partner_id", e.target.value)} aria-label="Done by" className="field">
                   <option value="">Done by Dhow</option>
                   {partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>

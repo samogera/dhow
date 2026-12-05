@@ -241,12 +241,13 @@ async function visit(page, path, shotName) {
   await check("send the agreement with a 50% deposit", async () => {
     await go(admin, `${BASE}${await admin.getByRole("link", { name: /^Agreement/ }).getAttribute("href")}`);
     await admin.locator('textarea[name="scope"]').waitFor({ timeout: 30000 });
-    await admin.fill('textarea[name="scope"]', "Register the company and get work permits for two staff. Balance due when the permits are issued.");
     await admin.getByPlaceholder("e.g. Company registration").first().fill("Company registration and KRA PIN");
     await admin.getByPlaceholder("KSh").first().fill("60000");
     await admin.getByRole("button", { name: "+ Add a line" }).click();
     await admin.getByPlaceholder("e.g. Company registration").nth(1).fill("Two work permits");
     await admin.getByPlaceholder("KSh").nth(1).fill("90000");
+    await admin.fill('textarea[name="scope"]', "Register the company and get work permits for two staff. Balance due when the permits are issued.");
+    if (!(await admin.inputValue('textarea[name="scope"]'))) throw new Error("scope didn't fill");
     await admin.getByRole("button", { name: "Send agreement and deposit invoice" }).click();
     await admin.getByText("Waiting for signature").first().waitFor({ timeout: 20000 });
     clientLink = await admin.getByRole("link", { name: "Client's page" }).getAttribute("href");

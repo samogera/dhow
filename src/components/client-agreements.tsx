@@ -39,17 +39,14 @@ export async function ClientAgreements({ clientId, token, email }: { clientId: s
           );
         }
         return (
-          <section key={a.id} className="card border-2 border-navy-900/15">
-            <p className="label">Step 1 · Agreement to sign</p>
-            <div className="mt-1 flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="text-2xl font-semibold tracking-tight text-navy-900">{a.title}</h2>
-              <a href={pdf} className="inline-flex items-center gap-1.5 text-sm font-medium text-navy-700"><Download className="size-4" />Download PDF</a>
-            </div>
-            <p className="mt-2 text-sm text-muted">Read it through, then sign below. {deposit > 0 ? "The deposit invoice appears here once it's signed." : ""}</p>
-            <div className="mt-5 max-h-[28rem] overflow-y-auto rounded-2xl border border-line bg-white p-5 text-sm">
+          <section key={a.id} className="card">
+            <p className="label">Agreement to sign</p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-navy-900">{a.title}</h2>
+            <p className="mt-2 text-sm text-muted">Please read the agreement below, then sign it.{deposit > 0 ? " Your deposit invoice appears here once it's signed." : ""}</p>
+            <div className="mt-5 max-h-[30rem] overflow-y-auto rounded-2xl border border-line bg-white px-5 py-6 sm:px-8">
               <Body scope={a.scope} items={items} total={Number(a.total_kes)} deposit={deposit} pct={Number(a.deposit_pct)} start={a.start_date} end={a.end_date} terms={a.terms} />
             </div>
-            <AgreementSign token={token} id={a.id} email={email} />
+            <AgreementSign token={token} id={a.id} email={email} pdf={pdf} />
           </section>
         );
       })}
@@ -58,22 +55,29 @@ export async function ClientAgreements({ clientId, token, email }: { clientId: s
 }
 
 function Body({ scope, items, total, deposit, pct, start, end, terms }: { scope: string; items: { description: string; amount: number }[]; total: number; deposit: number; pct: number; start: string | null; end: string | null; terms: string }) {
+  const clauses = terms.split(/\n\n+/).map((t) => { const m = t.match(/^([^.]{2,40})\.\s+([\s\S]*)$/); return m ? { h: m[1], t: m[2] } : { h: null, t }; });
+  const H = ({ children }: { children: React.ReactNode }) => <h3 className="text-base font-semibold text-navy-900">{children}</h3>;
   return (
-    <div className="space-y-4 leading-relaxed">
-      <div><p className="label mb-1">Scope</p><p className="whitespace-pre-line">{scope}</p></div>
-      <div>
-        <p className="label mb-1">Fees</p>
-        <ul className="divide-y divide-line">
-          {items.map((i, n) => <li key={n} className="flex justify-between gap-4 py-2"><span>{i.description}</span><span className="num">{kes(Number(i.amount))}</span></li>)}
-          <li className="flex justify-between gap-4 py-2 font-semibold"><span>Total</span><span className="num">{kes(total)}</span></li>
+    <div className="space-y-7 text-[15px] leading-relaxed text-ink/85">
+      <section className="space-y-2"><H>1. The work</H><p className="whitespace-pre-line">{scope}</p></section>
+      <section className="space-y-2">
+        <H>2. Fees and timing</H>
+        <ul className="divide-y divide-line border-y border-line">
+          {items.map((i, n) => <li key={n} className="flex justify-between gap-4 py-2.5"><span>{i.description}</span><span className="num shrink-0">{kes(Number(i.amount))}</span></li>)}
+          <li className="flex justify-between gap-4 py-2.5 font-semibold text-ink"><span>Total</span><span className="num">{kes(total)}</span></li>
         </ul>
-        {pct > 0 ? <p className="mt-1 text-muted">Deposit to start: {pct}% ({kes(deposit)}).</p> : null}
-        {start || end ? <p className="text-muted">Start {start ? day(start) : "on receipt of the deposit"} · target completion {end ? day(end) : "as agreed"}.</p> : null}
-      </div>
-      <div>
-        <p className="label mb-1">Terms</p>
-        <ol className="list-decimal space-y-2 pl-5">{terms.split(/\n\n+/).map((t, i) => <li key={i}>{t}</li>)}</ol>
-      </div>
+        {pct > 0 ? <p>A deposit of {pct}% ({kes(deposit)}) is due before work starts.</p> : null}
+        {start || end ? <p>Start {start ? day(start) : "on receipt of the deposit"}, target completion {end ? day(end) : "as agreed"}.</p> : null}
+      </section>
+      <section className="space-y-4">
+        <H>3. Terms</H>
+        {clauses.map((c, i) => (
+          <div key={i}>
+            {c.h ? <p className="font-semibold text-ink">3.{i + 1} {c.h}</p> : null}
+            <p className={c.h ? "mt-1" : ""}>{c.h ? c.t : `3.${i + 1} ${c.t}`}</p>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

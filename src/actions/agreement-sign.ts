@@ -57,6 +57,7 @@ const SignIn = z.object({
   name: z.string().trim().min(3, "Type your full name.").max(120),
   title: z.string().trim().max(120).optional().transform((v) => v || null),
   agree: z.literal("on", { message: "Tick the box to confirm you agree." }),
+  confirm: z.literal("on", { message: "Tick the box to confirm your details are true." }),
   signature: z.string().max(400_000).regex(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/, "Draw or upload your signature."),
 });
 

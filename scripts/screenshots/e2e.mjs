@@ -274,6 +274,7 @@ async function visit(page, path, shotName) {
     for (let i = 1; i < 12; i++) await p.mouse.move(box.x + 20 + i * 18, box.y + 60 + (i % 2 ? -18 : 18));
     await p.mouse.up();
     await p.check('input[name="agree"]');
+    await p.check('input[name="confirm"]');
     await p.fill('input[name="code"]', "123456");
     await p.screenshot({ path: `${OUT}/e2e-64-signing.png`, fullPage: true });
     await p.getByRole("button", { name: "Sign the agreement" }).click();

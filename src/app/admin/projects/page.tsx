@@ -1,33 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Eye } from "lucide-react";
 import { requireStaff, seesMoney } from "@/lib/auth";
 import { ActionForm } from "@/components/forms";
 import { Drawer } from "@/components/drawer";
-import { Badge, Field, Input, PageHeader, Select, Textarea } from "@/components/ui";
-import { day, kes, label } from "@/lib/format";
-import { addTask, saveProject, setProjectStatus, toggleTask } from "@/actions/admin";
-import { SubmitButton } from "@/components/submit-button";
+import { Card, Field, Input, PageHeader, Select, Textarea } from "@/components/ui";
+import { cn, day, kes, label } from "@/lib/format";
+import { addTask, saveProject } from "@/actions/admin";
 
 export const metadata: Metadata = { title: "Projects" };
 const COLS = ["todo", "in_progress", "review", "done"] as const;
-const PRI = { high: "bad", medium: "warn", low: "neutral" } as const;
+const TABS = [
+  { key: "active", label: "Active", test: (st: string) => st !== "done" },
+  { key: "todo", label: "Not started", test: (st: string) => st === "todo" },
+  { key: "in_progress", label: "In progress", test: (st: string) => st === "in_progress" },
+  { key: "review", label: "In review", test: (st: string) => st === "review" },
+  { key: "done", label: "Done", test: (st: string) => st === "done" },
+  { key: "all", label: "All", test: () => true },
+];
+const TONE: Record<string, string> = { todo: "bg-sunken text-ink/70", in_progress: "bg-navy-900/[0.06] text-navy-900", review: "bg-amber-100 text-amber-800", done: "bg-mint-100 text-green" };
+const NAME: Record<string, string> = { todo: "Not started", in_progress: "In progress", review: "In review", done: "Done" };
 
-export default async function Projects() {
+export default async function Projects({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
+  const want = (await searchParams).f ?? "active";
+  const f = TABS.some((t) => t.key === want) ? want : "active";
+  const tab = TABS.find((t) => t.key === f)!;
   const s = await requireStaff();
   const money = seesMoney(s.staffRole);
   const [{ data: projects }, { data: tasks }, { data: clients }] = await Promise.all([
     s.supabase.from("projects").select("id, name, status, priority, due_date, fee_kes, clients(name)").order("due_date", { ascending: true, nullsFirst: false }),
-    s.supabase.from("tasks").select("id, title, status, priority, due_date, project_id, reviewer, assignee").order("due_date", { ascending: true, nullsFirst: false }).limit(500),
+    s.supabase.from("tasks").select("id, title, status, project_id, reviewer").limit(2000),
     s.supabase.from("clients").select("id, name").order("name"),
   ]);
   const { data: staff } = await s.supabase.from("profiles").select("id, full_name").not("staff_role", "is", null).order("full_name");
   const forMe = (tasks ?? []).filter((t) => t.status === "review" && t.reviewer === s.user.id);
   const today = new Date().toISOString().slice(0, 10);
+  const shown = (projects ?? []).filter((p) => tab.test(p.status));
 
   return (
     <>
-      <PageHeader title="Projects" sub="Client work, from kickoff to done.">
+      <PageHeader title="Projects" sub="Client work from signed agreement to done. Open one to add tasks and update progress.">
         <div className="flex flex-wrap gap-2">
           <Drawer label="Task" title="Add a task" variant="outline">
             <ActionForm action={addTask} submit="Add task" className="grid gap-3 sm:grid-cols-2">
@@ -53,68 +64,56 @@ export default async function Projects() {
         </div>
       </PageHeader>
       {forMe.length ? (
-        <div className="card mb-4 flex flex-wrap items-center gap-3 border-amber/30 bg-amber-100/70 py-4">
-          <Eye className="size-5 text-amber-700" />
-          <p className="flex-1 text-sm"><span className="font-semibold">{forMe.length} task{forMe.length === 1 ? "" : "s"} waiting for your review</span></p>
-          {forMe.slice(0, 3).map((t) => <Link key={t.id} href={`/admin/projects/${t.project_id}`} className="rounded-full bg-white px-3 py-1.5 text-xs font-medium hover:text-navy-700">{t.title}</Link>)}
-        </div>
+        <Link href={`/admin/projects/${forMe[0].project_id}`} className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-amber-100/70 px-5 py-3 text-sm">
+          <span><span className="font-semibold">{forMe.length} task{forMe.length === 1 ? "" : "s"}</span> waiting for your review</span>
+          <span aria-hidden>→</span>
+        </Link>
       ) : null}
-      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-1">
-        {COLS.map((col) => {
-          const items = (projects ?? []).filter((p) => p.status === col);
+      <nav className="mb-4 flex flex-wrap gap-1.5" aria-label="Filter projects">
+        {TABS.map((t) => {
+          const n = (projects ?? []).filter((p) => t.test(p.status)).length;
           return (
-            <section key={col} className="w-[85vw] max-w-80 shrink-0 snap-start rounded-[1.75rem] sm:w-80 bg-white/60 p-3">
-              <p className="mb-3 px-2 text-sm font-semibold">{label(col)} <span className="text-muted">{items.length}</span></p>
-              <div className="space-y-2">
-                {items.map((p) => {
-                  const pt = (tasks ?? []).filter((t) => t.project_id === p.id);
-                  const done = pt.filter((t) => t.status === "done").length;
-                  return (
-                    <article key={p.id} className="lift rounded-3xl bg-white p-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <Link href={`/admin/projects/${p.id}`} className="text-sm font-medium hover:text-navy-700">{p.name}</Link>
-                        <Badge tone={PRI[p.priority as keyof typeof PRI]}>{p.priority}</Badge>
-                      </div>
-                      <p className="text-xs text-muted">{(p.clients as unknown as { name: string } | null)?.name ?? "Internal"}</p>
-                      <div className="mt-2 flex justify-between text-xs">
-                        <span className={p.due_date && p.due_date < today && col !== "done" ? "font-medium text-bad" : "text-muted"}>{p.due_date ? `Due ${day(p.due_date)}` : "No due date"}</span>
-                        {money && p.fee_kes ? <span className="num">{kes(p.fee_kes)}</span> : null}
-                      </div>
-                      {pt.length ? <div className="mt-3 h-1.5 rounded-full bg-sunken"><div className="h-full rounded-full bg-green" style={{ width: `${Math.round((done / pt.length) * 100)}%` }} /></div> : null}
-                      {pt.length ? (
-                        <details className="mt-2">
-                          <summary className="cursor-pointer text-xs text-muted">{done}/{pt.length} tasks</summary>
-                          <ul className="mt-2 space-y-1">
-                            {pt.map((t) => (
-                              <li key={t.id}>
-                                <form action={toggleTask} className="flex items-center gap-2">
-                                  <input type="hidden" name="id" value={t.id} />
-                                  <input type="hidden" name="done" value={t.status === "done" ? "0" : "1"} />
-                                  <SubmitButton aria-label={t.status === "done" ? "Mark not done" : "Mark done"} className={`grid size-4 shrink-0 place-items-center rounded-full border ${t.status === "done" ? "border-navy-900 bg-navy-900 text-[9px] text-mint" : "border-line"}`}>{t.status === "done" ? "✓" : ""}</SubmitButton>
-                                  <span className={`text-xs ${t.status === "done" ? "text-muted line-through" : ""}`}>{t.title}</span>
-                                </form>
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
-                      ) : null}
-                      <div className="mt-3 flex items-center justify-between gap-2">
-                      <Link href={`/admin/projects/${p.id}`} className="text-xs font-medium text-navy-600">Open · add tasks →</Link>
-                      <form action={setProjectStatus} className="flex gap-1">
-                        <input type="hidden" name="id" value={p.id} />
-                        <select name="status" defaultValue={p.status} aria-label="Status" className="rounded-full bg-sunken px-2 py-1 text-xs">{COLS.map((c) => <option key={c} value={c}>{label(c)}</option>)}</select>
-                        <SubmitButton className="text-xs text-navy-600 underline">Move</SubmitButton>
-                      </form>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
+            <Link key={t.key} href={t.key === "active" ? "/admin/projects" : `/admin/projects?f=${t.key}`} aria-current={f === t.key ? "page" : undefined}
+              className={cn("rounded-full px-3.5 py-1.5 text-sm transition", f === t.key ? "bg-navy-900 text-white" : "bg-white text-ink/75 hover:text-ink")}>
+              {t.label} <span className={f === t.key ? "text-white/70" : "text-faint"}>{n}</span>
+            </Link>
           );
         })}
-      </div>
-
+      </nav>
+      <Card className="overflow-hidden p-0 sm:p-0">
+        {shown.length ? (
+          <ul className="divide-y divide-line">
+            {shown.map((p) => {
+              const pt = (tasks ?? []).filter((t) => t.project_id === p.id);
+              const done = pt.filter((t) => t.status === "done").length;
+              const pct = pt.length ? Math.round((done / pt.length) * 100) : p.status === "done" ? 100 : 0;
+              const late = p.due_date && p.due_date < today && p.status !== "done";
+              return (
+                <li key={p.id}>
+                  <Link href={`/admin/projects/${p.id}`} className="group flex items-center gap-4 px-5 py-4 transition hover:bg-sunken/60">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-medium">{p.name}</p>
+                      <p className="mt-0.5 truncate text-sm text-muted">{(p.clients as unknown as { name: string } | null)?.name ?? "Internal"}</p>
+                      <div className="mt-2 flex items-center gap-3">
+                        <div className="h-1.5 w-full max-w-56 rounded-full bg-sunken"><div className="h-full rounded-full bg-green" style={{ width: `${pct}%` }} /></div>
+                        <span className="shrink-0 text-xs text-muted">{pt.length ? `${done} of ${pt.length} tasks` : "No tasks yet"}</span>
+                      </div>
+                    </div>
+                    <div className="hidden shrink-0 text-right text-xs sm:block">
+                      <p className={late ? "font-medium text-bad" : "text-muted"}>{p.due_date ? `${late ? "Overdue · " : "Due "}${day(p.due_date)}` : "No due date"}</p>
+                      {money && p.fee_kes ? <p className="num mt-1 text-faint">{kes(p.fee_kes)}</p> : null}
+                    </div>
+                    <span className={cn("hidden shrink-0 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-block", TONE[p.status] ?? "bg-sunken text-ink/70")}>{NAME[p.status] ?? label(p.status)}</span>
+                    <span aria-hidden className="text-faint transition group-hover:translate-x-0.5 group-hover:text-ink">→</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="px-5 py-14 text-center text-sm text-muted">{f === "active" ? "No active projects. Signed agreements create one here automatically." : "Nothing here."}</p>
+        )}
+      </Card>
     </>
   );
 }

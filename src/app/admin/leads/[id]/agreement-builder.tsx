@@ -31,7 +31,7 @@ export function AgreementBuilder({ leadId, title, partners }: { leadId: string; 
           {lines.map((l, i) => (
             <div key={i} className="space-y-2 rounded-2xl bg-sunken/50 p-2.5">
               <input value={l.description} onChange={(e) => set(i, "description", e.target.value)} placeholder="e.g. Company registration" aria-label="Description" className="field bg-white" />
-              <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+              <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 sm:grid-cols-[180px_220px_auto]">
                 <input value={l.amount} onChange={(e) => set(i, "amount", e.target.value)} type="number" min="0" step="any" placeholder="KSh" aria-label="Amount" className="field bg-white" />
                 <select value={l.partner_id} onChange={(e) => set(i, "partner_id", e.target.value)} aria-label="Done by" className="field bg-white">
                   <option value="">Done by Dhow</option>
@@ -47,7 +47,7 @@ export function AgreementBuilder({ leadId, title, partners }: { leadId: string; 
         <p className="text-xs text-muted">Each line becomes a task on the project, so the client&apos;s progress bar follows real work. Partners are never shown to the client.</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         <label><span className="label">Deposit %</span><input name="deposit_pct" type="number" min="0" max="100" value={deposit} onChange={(e) => setDeposit(e.target.value)} className="field mt-1.5" /></label>
         <label><span className="label">Start date</span><input name="start_date" type="date" className="field mt-1.5" /></label>
         <label><span className="label">Target completion</span><input name="end_date" type="date" className="field mt-1.5" /></label>

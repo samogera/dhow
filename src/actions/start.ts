@@ -75,10 +75,12 @@ export async function startProject(_: StartState, fd: FormData): Promise<StartSt
     await sendEmail({
       template: "project_request_received", to: v.email, from: fromName(null), replyTo: replyAddress(ref),
       subject: `We've received your request (${ref})`,
-      html: letterHtml(
-        `Hi ${first},\n\nThank you for telling us about your plans. Your request is with our team, and one of us will read it properly and reply within one working day, usually sooner.\n\nHere is how it works from here. We'll reply with any questions and let you know honestly whether it's something we can take on. Once we agree on the scope and price, you'll get a short agreement to sign online. After that you pay the deposit and can follow every step of the work on your own project page.\n\nIf anything changes in the meantime, just reply to this email.`,
-        { signer: "The Dhow Partners team", note: `Your reference: ${ref}. You asked about: ${v.services.join(", ")}.` }),
-      text: `Hi ${first},\n\nThank you for telling us about your plans. Your request (${ref}) is with our team and we'll reply within one working day.\n\nDhow Partners`,
+      html: letterHtml(`Hi ${first},\n\nThank you for your request. We'll read it properly and reply within one working day.`, {
+        facts: [["Reference", ref], ["You asked about", v.services.join(", ")], ["Timeline", v.timeline], ["Budget", budgetLabel]],
+        steps: ["We reply with any questions, and an honest answer on whether we can help.", "Once we agree scope and price, you sign a short agreement online.", "You pay the deposit and follow every step on your own project page."],
+        note: "Anything to add? Just reply to this email.",
+      }),
+      text: `Hi ${first},\n\nThank you for your request (${ref}). We'll reply within one working day.\n\nDhow Partners`,
     });
     await notifyStaff(["admin"], `New project request: ${v.company ?? v.name}`, [
       `${v.name}${v.company ? ` (${v.company})` : ""}, ${v.client_type.toLowerCase()} in ${v.country}.`,

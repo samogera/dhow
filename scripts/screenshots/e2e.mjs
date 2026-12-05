@@ -238,6 +238,8 @@ async function visit(page, path, shotName) {
     if (!body.includes("Hi Lena")) throw new Error("draft not personalised");
   });
   await check("send the agreement with a 50% deposit", async () => {
+    await admin.getByRole("link", { name: /^Agreement/ }).click();
+    await admin.waitForURL(/tab=agreement/, { timeout: 10000 });
     await admin.fill('textarea[name="scope"]', "Register the company and get work permits for two staff. Balance due when the permits are issued.");
     await admin.getByPlaceholder("e.g. Company registration").first().fill("Company registration and KRA PIN");
     await admin.getByPlaceholder("KSh").first().fill("60000");
@@ -245,8 +247,8 @@ async function visit(page, path, shotName) {
     await admin.getByPlaceholder("e.g. Company registration").nth(1).fill("Two work permits");
     await admin.getByPlaceholder("KSh").nth(1).fill("90000");
     await admin.getByRole("button", { name: "Send agreement and deposit invoice" }).click();
-    await admin.getByText("Waiting for signature").waitFor({ timeout: 20000 });
-    clientLink = await admin.getByRole("link", { name: "See their page" }).getAttribute("href");
+    await admin.getByText("Waiting for signature").first().waitFor({ timeout: 20000 });
+    clientLink = await admin.getByRole("link", { name: "Client's page" }).getAttribute("href");
     await admin.screenshot({ path: `${OUT}/e2e-63-agreement-sent.png`, fullPage: true });
   });
 
@@ -286,7 +288,7 @@ async function visit(page, path, shotName) {
   await check("the lead is Won with a project and a balance invoice to raise", async () => {
     await admin.reload();
     await admin.getByText("Signed").first().waitFor({ timeout: 8000 });
-    await admin.getByRole("button", { name: "Balance invoice" }).click();
+    await admin.getByRole("button", { name: /^Balance invoice/ }).click();
     await admin.waitForURL(/\/admin\/finance\/invoices\//, { timeout: 10000 });
     await admin.getByText("75,000").first().waitFor({ timeout: 8000 });
     await admin.screenshot({ path: `${OUT}/e2e-66-balance-invoice.png`, fullPage: true });

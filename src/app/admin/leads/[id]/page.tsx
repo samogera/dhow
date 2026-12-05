@@ -52,10 +52,10 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
     ["Email", l.email], ["Phone", l.phone], ["Received", `${day(l.created_at)}${l.source ? ` · ${l.source}` : ""}`],
   ];
   const tabLink = (t: string, text: string, n?: number) => (
-    <Link href={t === "conversation" ? `/admin/leads/${id}` : `/admin/leads/${id}?tab=${t}`} aria-current={tab === t ? "page" : undefined}
+    <a href={t === "conversation" ? `/admin/leads/${id}` : `/admin/leads/${id}?tab=${t}`} aria-current={tab === t ? "page" : undefined}
       className={cn("-mb-px border-b-2 px-1 pb-3 text-sm transition", tab === t ? "border-navy-900 font-semibold text-navy-900" : "border-transparent text-muted hover:text-ink")}>
       {text}{n ? <span className="ml-1.5 text-faint">{n}</span> : null}
-    </Link>
+    </a>
   );
 
   return (

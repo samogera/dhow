@@ -261,6 +261,7 @@ async function visit(page, path, shotName) {
     await go(p, clientLink.replace(/^https?:\/\/[^/]+/, BASE));
     await p.getByText("Agreement to sign").waitFor({ timeout: 8000 });
     if (await p.getByText("Invoice 0").count()) throw new Error("deposit invoice visible before signing");
+    await p.waitForLoadState("networkidle"); // let the signature pad come alive before drawing
     await p.fill('input[name="name"]', "Lena Okafor");
     await p.fill('input[name="title"]', "Managing Director");
     const box = await p.locator("canvas").boundingBox();
@@ -271,7 +272,7 @@ async function visit(page, path, shotName) {
     await p.check('input[name="confirm"]');
     await p.screenshot({ path: `${OUT}/e2e-64-signing.png`, fullPage: true });
     await p.getByRole("button", { name: "Sign the agreement" }).click();
-    await p.getByText("Agreement signed by Lena Okafor").waitFor({ timeout: 15000 });
+    await p.getByText("Agreement signed by Lena Okafor").waitFor({ timeout: 15000 }).catch(async (e) => { await p.screenshot({ path: `${OUT}/e2e-64b-sign-error.png`, fullPage: true }); throw e; });
     await p.getByText(/Invoice \d+/).first().waitFor({ timeout: 8000 });
     await p.locator("section", { hasText: "Progress" }).getByText("Two work permits").first().waitFor({ timeout: 10000 });
     await p.screenshot({ path: `${OUT}/e2e-65-signed.png`, fullPage: true });

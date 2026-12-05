@@ -1,0 +1,55 @@
+21:38:05 200 /login 
+21:38:05 200 /signup 
+21:38:06 200 /help 
+21:38:06 200 /help/get-verified 
+21:38:07 signed in owner@acacia.test -> http://localhost:3000/app
+21:38:08 200 /app 
+21:38:09 200 /app/documents 
+21:38:09 200 /app/verification 
+21:38:10 200 /app/opportunities 
+21:38:10 200 /app/opportunities/b0000000-0000-4000-8000-000000000001 
+21:38:11 200 /app/applications 
+21:38:12 200 /app/events 
+21:38:12 200 /app/settings 
+21:38:13 200 /app/settings/account 
+21:38:14 200 /app/directory 
+21:38:14 signed in admin@dhow.test -> http://localhost:3000/admin
+21:38:15 200 /admin 
+21:38:16 404 /admin/analytics 
+21:38:16 200 /admin/search?q=a 
+21:38:17 200 /admin/partners 
+21:38:17 200 /admin/company 
+21:38:18 200 /admin/reviews 
+21:38:19 200 /admin/reviews/1a7501a5-fd2a-4fc1-b27e-d59632e352c2 
+21:38:20 200 /admin/members 
+21:38:20 200 /admin/opportunities 
+21:38:21 200 /admin/leads 
+21:38:22 200 /admin/clients 
+21:38:22 200 /admin/projects 
+21:38:23 200 /admin/finance 
+21:38:24 200 /admin/finance/invoices/new 
+21:38:24 200 /admin/finance/invoices/d0000000-0000-4000-8000-000000000001 
+21:38:25 200 /admin/finance?tab=calculator 
+21:38:26 200 /admin/projects/c0000000-0000-4000-8000-000000000001 
+PDF status 200 application/pdf
+Analytics pdf 200
+Analytics xlsx 200
+21:38:27 404 /admin/wiki 
+21:38:27 404 /admin/wiki/client-journey 
+21:38:28 404 /admin/links 
+21:38:28 200 /admin/team 
+21:38:29 200 /admin/help 
+21:38:30 200 /login 
+21:38:30 200 /help 
+21:38:31 200 /app 
+21:38:32 200 /app/verification 
+21:38:33 200 /app/opportunities 
+21:38:34 200 /app/events 
+21:38:34 200 /app/opportunities/b0000000-0000-4000-8000-000000000001 
+21:38:36 200 /admin 
+21:38:36 200 /admin/leads 
+21:38:37 404 /admin/analytics 
+21:38:38 200 /admin/opportunities?tab=live 
+21:38:38 200 /admin/finance 
+21:39:10 200 /admin/finance/invoices/d0000000-0000-4000-8000-000000000001 
+21:39:10 done

@@ -1,0 +1,143 @@
+PASS public page /login 200
+PASS public page /signup 200
+PASS public page /forgot-password 200
+PASS public page /terms 200
+PASS public page /privacy 200
+PASS public page /help 200
+PASS signup prefills email from the next-steps link 
+PASS intake API rejects a wrong key 
+PASS intake API saves an application from the website 
+POST /login 303 149ms
+REQUEST FAILED GET /app/settings/account?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/settings?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /help?_rsc=hoc1f net::ERR_ABORTED
+PASS member page /app 200
+PASS member page /app/opportunities 200
+PASS member page /app/events 200
+PASS member page /app/applications 200
+PASS member page /app/investors 200
+PASS member page /app/directory 200
+PASS member page /app/settings 200
+PASS member page /app/documents 200
+PASS member page /app/verification 200
+PASS member page /app/plans 200
+PASS member page /app/settings/account 200
+PASS member page /app/work 200
+PASS plans page shows Free, Startup, Growth and Enterprise 
+POST /app/opportunities/b0000000-0000-4000-8000-000000000003 200 52ms
+FAIL track an opportunity as Started locator.waitFor: Timeout 10000ms exceeded. · on screen: · 6 days left |  · FAIL-1.png
+PASS My applications shows it as Started and filters work 
+POST /app/applications 200 63ms
+PASS change the stage to Submitted from the list 
+PASS Free plan stops at 3 tracked applications 
+POST /app 200 50ms
+PASS help form: pick a topic, continue, send 
+PASS help form: Other needs a typed message 
+POST /app/directory 200 37ms
+PASS ask Dhow to introduce us to a directory member 
+PASS event representation is locked on Free no events in demo data
+PASS Free members don't see Investors or Our work in the menu 
+PASS investors are locked on Free 
+PASS Enterprise work page explains the plan 
+PASS account menu opens above the page 
+PASS Start a project: choose, fill in, send 
+POST /login 303 153ms
+REQUEST FAILED GET /admin/investors?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/leads?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/clients?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/partners?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/projects?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/finance?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/company?_rsc=1yg7h net::ERR_ABORTED
+PASS the request arrives in Leads with everything filled in 
+PASS drafts fill the reply box 
+POST /admin/leads/6e7a8aa8-d683-484b-a173-1ebbe64e2ffb?tab=agreement 200 73ms
+PASS send the agreement with a 50% deposit 
+PASS client signs with a drawn signature, then sees the deposit 
+POST /admin/leads/6e7a8aa8-d683-484b-a173-1ebbe64e2ffb?tab=agreement 303 92ms
+PASS the lead is Won with a project and a balance invoice to raise 
+POST /login 303 155ms
+REQUEST FAILED GET /admin/investors?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/leads?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/clients?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/partners?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/projects?_rsc=1yg7h net::ERR_ABORTED
+PASS admin page /admin 200
+PASS admin page /admin/applications 200
+PASS admin page /admin/requests 200
+PASS admin page /admin/investors 200
+PASS admin page /admin/discounts 200
+PASS admin page /admin/opportunities 200
+PASS admin page /admin/members 200
+PASS admin page /admin/leads 200
+PASS admin page /admin/clients 200
+PASS admin page /admin/finance 200
+PASS the website application shows in Membership applications 
+POST /admin/applications 200 52ms
+POST /admin/applications?show=accepted 200 61ms
+PASS accept an application and send the outcome now 
+PASS member requests from the member side arrived 1 introduction request(s)
+POST /admin/investors 200 127ms
+PASS add an investor 
+POST /admin/investors 200 112ms
+FAIL create an investor's private page and answer as the investor locator.click: Timeout 30000ms exceeded. · on screen: Delete |  · FAIL-2.png
+PASS plans say membership is starting soon 
+POST /admin/discounts 200 90ms
+PASS save plan discounts 
+PASS Alerts list new member requests and applications 
+PASS save buttons show progress then a tick 
+REQUEST FAILED POST /admin/requests net::ERR_ABORTED
+POST /admin/members 200 66ms
+PASS set a member's plan to Growth 
+POST /login 303 152ms
+REQUEST FAILED GET /app/settings/account?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/settings?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /help?_rsc=hoc1f net::ERR_ABORTED
+POST /app/investors 200 32ms
+PASS Growth unlocks investors and introductions 
+PASS plans page shows Growth as the current plan and the discount 
+POST /login 303 152ms
+REQUEST FAILED GET /admin/investors?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/leads?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/clients?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/partners?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/projects?_rsc=1yg7h net::ERR_ABORTED
+POST /admin/clients/a9ef8193-92f2-4408-aa46-3ef20a18d0bb 200 74ms
+PASS link a client to the member and move them to Enterprise 
+POST /login 303 147ms
+REQUEST FAILED GET /app/plans?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/settings/account?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/settings?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /help?_rsc=hoc1f net::ERR_ABORTED
+PASS Enterprise member sees Our work with projects 
+PASS help card is the navy block 
+PASS desktop header is tidy 
+POST /login 303 130ms
+REQUEST FAILED GET /app/directory?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/work?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/settings/account?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/settings?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/plans?_rsc=hoc1f net::ERR_ABORTED
+PASS phone page /app 200
+PASS phone page /app/plans 200
+PASS phone page /app/applications 200
+PASS phone page /app/settings 200
+PASS phone account menu is readable 
+POST /login 303 158ms
+REQUEST FAILED GET /app?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/opportunities?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/events?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/investors?_rsc=hoc1f net::ERR_ABORTED
+REQUEST FAILED GET /app/applications?_rsc=hoc1f net::ERR_ABORTED
+PASS member phone menu opens, navigates and closes 
+POST /login 303 145ms
+REQUEST FAILED GET /admin/investors?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/leads?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/clients?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/partners?_rsc=1yg7h net::ERR_ABORTED
+REQUEST FAILED GET /admin/projects?_rsc=1yg7h net::ERR_ABORTED
+PASS staff phone menu: bar stays on top, menu scrolls, navigates and closes 
+
+71 passed, 2 failed
+  FAIL track an opportunity as Started - locator.waitFor: Timeout 10000ms exceeded. · on screen: · 6 days left |  · FAIL-1.png
+  FAIL create an investor's private page and answer as the investor - locator.click: Timeout 30000ms exceeded. · on screen: Delete |  · FAIL-2.png

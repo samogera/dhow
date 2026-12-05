@@ -157,6 +157,7 @@ export async function saveLead(_: ActionState, fd: FormData): Promise<ActionStat
   const { error } = id ? await s.supabase.from("leads").update(row).eq("id", id) : await s.supabase.from("leads").insert({ ...row, owner: s.user.id });
   if (error) return { error: error.message };
   revalidatePath("/admin/leads");
+  if (id) revalidatePath(`/admin/leads/${id}`);
   return { ok: "Lead saved." };
 }
 

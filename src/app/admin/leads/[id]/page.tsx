@@ -5,7 +5,10 @@ import { requireStaff, seesMoney } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, CardHeader, PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { setLeadStatus } from "@/actions/admin";
+import { saveLead, setLeadStatus } from "@/actions/admin";
+import { Drawer } from "@/components/drawer";
+import { ActionForm } from "@/components/forms";
+import { Field, Input, Textarea } from "@/components/ui";
 import { cancelAgreement, createBalanceInvoice } from "@/actions/projects-flow";
 import { leadDrafts } from "@/lib/lead-drafts";
 import { clientPageUrl } from "@/lib/project-mail";
@@ -39,13 +42,30 @@ export default async function Lead({ params }: { params: Promise<{ id: string }>
   const facts: [string, string | null][] = [
     ["Reference", l.ref], ["Services", l.services?.join(", ") ?? null], ["About them", [l.client_type, l.country].filter(Boolean).join(", ") || null],
     ["Timeline", l.timeline], ["Budget", l.budget_label], ["Goals", l.goals], ["Brief", l.brief],
-    ["Email", l.email], ["Phone", l.phone], ["Source", l.source],
+    ["Email", l.email], ["Phone", l.phone], ["Source", l.source], ["Next step", l.next_step ? `${l.next_step}${l.next_step_date ? ` (${day(l.next_step_date)})` : ""}` : null], ["Notes", l.notes],
   ];
 
   return (
     <>
       <p className="mb-2 text-sm"><Link href="/admin/leads" className="text-muted hover:text-ink">← Leads</Link></p>
       <PageHeader title={l.company ?? l.name} sub={`${l.company ? `${l.name} · ` : ""}${label(l.status)}${l.ref ? ` · ${l.ref}` : ""}`}>
+        <div className="flex flex-wrap items-center gap-2">
+        <Drawer label="Edit details" title={l.company ?? l.name} sub="Contact details, next step and notes" variant="outline" plus={false}>
+          <ActionForm action={saveLead} submit="Save" className="grid gap-3 sm:grid-cols-2">
+            <input type="hidden" name="id" value={l.id} />
+            <input type="hidden" name="status" value={l.status} />
+            <Field label="Name"><Input name="name" required defaultValue={l.name} /></Field>
+            <Field label="Company"><Input name="company" defaultValue={l.company ?? ""} /></Field>
+            <Field label="Email"><Input name="email" type="email" defaultValue={l.email ?? ""} /></Field>
+            <Field label="Phone"><Input name="phone" defaultValue={l.phone ?? ""} /></Field>
+            <Field label="Source"><Input name="source" defaultValue={l.source ?? ""} /></Field>
+            {money ? <Field label="Estimated value (KES)"><Input name="est_value_kes" type="number" min="0" step="1000" defaultValue={l.est_value_kes ?? ""} /></Field> : <input type="hidden" name="est_value_kes" value={l.est_value_kes ?? ""} />}
+            <Field label="Last spoke"><Input name="last_contact" type="date" defaultValue={l.last_contact ?? ""} /></Field>
+            <Field label="Next step date"><Input name="next_step_date" type="date" defaultValue={l.next_step_date ?? ""} /></Field>
+            <div className="sm:col-span-2"><Field label="Next step"><Input name="next_step" defaultValue={l.next_step ?? ""} /></Field></div>
+            <div className="sm:col-span-2"><Field label="Notes (only staff see these)"><Textarea name="notes" rows={5} defaultValue={l.notes ?? ""} /></Field></div>
+          </ActionForm>
+        </Drawer>
         <form action={setLeadStatus} className="flex items-center gap-2">
           <input type="hidden" name="id" value={l.id} />
           <select name="status" defaultValue={l.status} aria-label="Stage" className="rounded-full border border-line bg-white px-3 py-2 text-sm">
@@ -53,6 +73,7 @@ export default async function Lead({ params }: { params: Promise<{ id: string }>
           </select>
           <SubmitButton className="rounded-full bg-navy-900 px-4 py-2 text-sm font-medium text-white">Move</SubmitButton>
         </form>
+        </div>
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_380px] lg:items-start">

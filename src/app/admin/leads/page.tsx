@@ -3,25 +3,50 @@ import Link from "next/link";
 import { requireStaff, seesMoney } from "@/lib/auth";
 import { ActionForm } from "@/components/forms";
 import { Drawer } from "@/components/drawer";
-import { Card, CardHeader, Field, Input, PageHeader, Select } from "@/components/ui";
-import { day, kes, label } from "@/lib/format";
-import { convertLead, importLeads, saveLead, setLeadStatus } from "@/actions/admin";
+import { Card, Field, Input, PageHeader, Select } from "@/components/ui";
+import { cn, day, kes, label } from "@/lib/format";
+import { importLeads, saveLead } from "@/actions/admin";
 import { Textarea } from "@/components/ui";
-import { SubmitButton } from "@/components/submit-button";
 
 export const metadata: Metadata = { title: "Leads" };
 const STAGES = ["new", "contacted", "call_booked", "plan_sent", "won", "lost"] as const;
 
-export default async function Leads() {
+type L = { status: string };
+const TABS: { key: string; label: string; test: (l: L) => boolean }[] = [
+  { key: "open", label: "Open", test: (l) => !["won", "lost"].includes(l.status) },
+  { key: "new", label: "New", test: (l) => l.status === "new" },
+  { key: "contacted", label: "Talking", test: (l) => ["contacted", "call_booked"].includes(l.status) },
+  { key: "plan_sent", label: "Agreement sent", test: (l) => l.status === "plan_sent" },
+  { key: "won", label: "Won", test: (l) => l.status === "won" },
+  { key: "lost", label: "Lost", test: (l) => l.status === "lost" },
+  { key: "all", label: "All", test: () => true },
+];
+const TONE: Record<string, string> = {
+  new: "bg-mint-100 text-green", contacted: "bg-navy-900/[0.06] text-navy-900", call_booked: "bg-navy-900/[0.06] text-navy-900",
+  plan_sent: "bg-amber-100 text-amber-800", won: "bg-mint-100 text-green", lost: "bg-sunken text-muted",
+};
+function ago(iso: string) {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 60) return m <= 1 ? "just now" : `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} h ago`;
+  const d = Math.round(h / 24);
+  return d < 30 ? `${d} d ago` : day(iso);
+}
+
+export default async function Leads({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
+  const searchParams_f = (await searchParams).f ?? "open";
   const s = await requireStaff();
   const money = seesMoney(s.staffRole);
-  const { data: leads } = await s.supabase.from("leads").select("*").order("next_step_date", { ascending: true, nullsFirst: false });
+  const { data: leads } = await s.supabase.from("leads").select("id, name, company, status, services, budget_label, timeline, country, source, est_value_kes, next_step, next_step_date, notes, created_at");
   const today = new Date().toISOString().slice(0, 10);
-  const open = STAGES.slice(0, 4);
+  const f = TABS.some((t) => t.key === searchParams_f) ? searchParams_f : "open";
+  const tab = TABS.find((t) => t.key === f)!;
+  const shown = (leads ?? []).filter(tab.test).sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   return (
     <>
-      <PageHeader title="Leads" sub="From first contact to a signed plan.">
+      <PageHeader title="Leads" sub="Requests from Start a project and people you add. Open one to see the details and reply.">
         <div className="flex flex-wrap gap-2">
         <Drawer label="Upload a list" title="Upload people to talk to" sub="A CSV from Excel or Google Sheets, or paste rows. Columns: name, company, email, phone, notes." variant="outline">
           <ActionForm action={importLeads} submit="Add to leads" className="space-y-4">
@@ -46,74 +71,58 @@ export default async function Leads() {
         </Drawer>
         </div>
       </PageHeader>
-      <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-1">
-        {open.map((stage) => {
-          const items = (leads ?? []).filter((l) => l.status === stage);
-          const total = items.reduce((sum, l) => sum + Number(l.est_value_kes ?? 0), 0);
+      <nav className="mb-4 flex flex-wrap gap-1.5" aria-label="Filter leads">
+        {TABS.map((t) => {
+          const n = (leads ?? []).filter(t.test).length;
           return (
-            <section key={stage} className="w-[85vw] max-w-80 shrink-0 snap-start rounded-[1.75rem] sm:w-72 bg-white/60 p-3">
-              <div className="mb-3 flex items-center justify-between px-2">
-                <p className="text-sm font-semibold">{label(stage)} <span className="text-muted">{items.length}</span></p>
-                {money ? <p className="num text-xs text-muted">{kes(total)}</p> : null}
-              </div>
-              <div className="space-y-2">
-                {items.map((l) => (
-                  <article key={l.id} className="rounded-3xl bg-white p-4">
-                    <Link href={`/admin/leads/${l.id}`} className="text-sm font-medium hover:underline">{l.company ?? l.name}</Link>
-                    {l.company ? <p className="text-xs text-muted">{l.name}</p> : null}
-                    {l.services?.length ? <p className="mt-1 text-xs text-ink/70">{l.services.slice(0, 3).join(", ")}</p> : null}
-                    {money && l.est_value_kes ? <p className="num mt-2 text-sm font-semibold">{kes(l.est_value_kes)}</p> : null}
-                    {l.next_step ? <p className="mt-2 text-xs text-ink/70">{l.next_step}</p> : null}
-                    {l.next_step_date ? <p className={l.next_step_date < today ? "mt-1 text-xs font-medium text-bad" : "mt-1 text-xs text-muted"}>Next: {day(l.next_step_date)}</p> : null}
-                    {l.notes ? <p className="mt-2 line-clamp-3 rounded-xl bg-sunken/70 px-2.5 py-1.5 text-xs whitespace-pre-line text-ink/75">{l.notes}</p> : null}
-                    {l.last_contact ? <p className="mt-1 text-[11px] text-faint">Last spoke {day(l.last_contact)}</p> : null}
-                    <div className="mt-3 flex flex-wrap gap-1">
-                      <Drawer label="Update" title={l.company ?? l.name} sub="Notes on how it's going, and the next step" variant="outline" plus={false}>
-                        <ActionForm action={saveLead} submit="Save" className="grid gap-3 sm:grid-cols-2">
-                          <input type="hidden" name="id" value={l.id} />
-                          <div className="sm:col-span-2"><Field label="What they need"><Input name="name" required defaultValue={l.name} /></Field></div>
-                          <Field label="Company"><Input name="company" defaultValue={l.company ?? ""} /></Field>
-                          <Field label="Source"><Input name="source" defaultValue={l.source ?? ""} /></Field>
-                          <Field label="Email"><Input name="email" type="email" defaultValue={l.email ?? ""} /></Field>
-                          <Field label="Phone"><Input name="phone" defaultValue={l.phone ?? ""} /></Field>
-                          {money ? <Field label="Estimated value (KES)"><Input name="est_value_kes" type="number" min="0" step="1000" defaultValue={l.est_value_kes ?? ""} /></Field> : <input type="hidden" name="est_value_kes" value={l.est_value_kes ?? ""} />}
-                          <Field label="Stage"><Select name="status" defaultValue={l.status}>{STAGES.map((st) => <option key={st} value={st}>{label(st)}</option>)}</Select></Field>
-                          <Field label="Last spoke"><Input name="last_contact" type="date" defaultValue={l.last_contact ?? new Date().toISOString().slice(0, 10)} /></Field>
-                          <Field label="Next step date"><Input name="next_step_date" type="date" defaultValue={l.next_step_date ?? ""} /></Field>
-                          <div className="sm:col-span-2"><Field label="Next step"><Input name="next_step" defaultValue={l.next_step ?? ""} /></Field></div>
-                          <div className="sm:col-span-2"><Field label="How it's going"><Textarea name="notes" rows={5} defaultValue={l.notes ?? ""} /></Field></div>
-                        </ActionForm>
-                      </Drawer>
-                      <form action={setLeadStatus} className="flex gap-1">
-                        <input type="hidden" name="id" value={l.id} />
-                        <select name="status" defaultValue={l.status} className="rounded-full bg-sunken px-2 py-1 text-xs" aria-label="Stage">
-                          {STAGES.map((st) => <option key={st} value={st}>{label(st)}</option>)}
-                        </select>
-                        <SubmitButton className="text-xs text-navy-600 underline">Move</SubmitButton>
-                      </form>
-                      <form action={convertLead}>
-                        <input type="hidden" name="id" value={l.id} />
-                        <SubmitButton className="rounded-full bg-mint px-2.5 py-1 text-xs font-medium">Won → client</SubmitButton>
-                      </form>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
+            <Link key={t.key} href={t.key === "open" ? "/admin/leads" : `/admin/leads?f=${t.key}`} aria-current={f === t.key ? "page" : undefined}
+              className={cn("rounded-full px-3.5 py-1.5 text-sm transition", f === t.key ? "bg-navy-900 text-white" : "bg-white text-ink/75 hover:text-ink")}>
+              {t.label} <span className={f === t.key ? "text-white/70" : "text-faint"}>{n}</span>
+            </Link>
           );
         })}
-      </div>
+      </nav>
 
-      <div className="mt-4">
-        <Card>
-          <CardHeader title="Closed" sub="Won and lost" />
-          <ul className="divide-y divide-line text-sm">
-            {(leads ?? []).filter((l) => l.status === "won" || l.status === "lost").map((l) => (
-              <li key={l.id} className="flex justify-between py-3"><Link href={`/admin/leads/${l.id}`} className="hover:underline">{l.company ?? l.name}</Link><span className={l.status === "won" ? "text-good" : "text-muted"}>{label(l.status)}</span></li>
-            ))}
+      <Card className="overflow-hidden p-0 sm:p-0">
+        {shown.length ? (
+          <ul className="divide-y divide-line">
+            {shown.map((l) => {
+              const fresh = l.status === "new";
+              const late = l.next_step_date && l.next_step_date < today && !["won", "lost"].includes(l.status);
+              return (
+                <li key={l.id}>
+                  <Link href={`/admin/leads/${l.id}`} className="group flex items-center gap-4 px-5 py-4 transition hover:bg-sunken/60">
+                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", fresh ? "bg-green" : "bg-transparent")} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <p className={cn("truncate text-[15px]", fresh ? "font-semibold" : "font-medium")}>{l.company ?? l.name}</p>
+                        {l.company ? <p className="truncate text-sm text-muted">{l.name}</p> : null}
+                      </div>
+                      <p className="mt-0.5 truncate text-sm text-ink/70">
+                        {l.services?.length ? l.services.join(", ") : (l.next_step ?? l.notes ?? "No details yet")}
+                      </p>
+                      <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                        {l.budget_label ? <span>{l.budget_label}</span> : money && l.est_value_kes ? <span className="num">{kes(l.est_value_kes)}</span> : null}
+                        {l.timeline ? <span>{l.timeline}</span> : null}
+                        {l.country ? <span>{l.country}</span> : null}
+                        {l.source ? <span>{l.source}</span> : null}
+                        {late ? <span className="font-medium text-bad">Follow-up overdue</span> : null}
+                      </p>
+                    </div>
+                    <div className="hidden shrink-0 text-right sm:block">
+                      <span className={cn("inline-block rounded-full px-2.5 py-1 text-xs font-medium", TONE[l.status] ?? "bg-sunken text-ink/70")}>{label(l.status)}</span>
+                      <p className="mt-1 text-xs text-faint">{ago(l.created_at)}</p>
+                    </div>
+                    <span aria-hidden className="text-faint transition group-hover:translate-x-0.5 group-hover:text-ink">→</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-        </Card>
-      </div>
+        ) : (
+          <p className="px-5 py-14 text-center text-sm text-muted">{f === "open" ? "No open leads. New requests from Start a project land here." : "Nothing here."}</p>
+        )}
+      </Card>
     </>
   );
 }

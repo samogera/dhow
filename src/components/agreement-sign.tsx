@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signAgreement, type SignState } from "@/actions/agreement-sign";
 import { cn } from "@/lib/format";
@@ -92,7 +92,7 @@ export function AgreementSign({ token, id, pdf }: { token: string; id: string; p
   );
 
   return (
-    <form action={sign} className="mt-8 space-y-6">
+    <form onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => sign(fd)); }} className="mt-8 space-y-6">
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="signature" value={signature} />

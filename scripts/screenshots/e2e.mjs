@@ -264,6 +264,7 @@ async function visit(page, path, shotName) {
     await p.waitForLoadState("networkidle"); // let the signature pad come alive before drawing
     await p.fill('input[name="name"]', "Lena Okafor");
     await p.fill('input[name="title"]', "Managing Director");
+    await p.locator("canvas").scrollIntoViewIfNeeded();
     const box = await p.locator("canvas").boundingBox();
     await p.mouse.move(box.x + 20, box.y + 60); await p.mouse.down();
     for (let i = 1; i < 12; i++) await p.mouse.move(box.x + 20 + i * 18, box.y + 60 + (i % 2 ? -18 : 18));

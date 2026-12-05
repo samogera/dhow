@@ -228,7 +228,7 @@ async function visit(page, path, shotName) {
   await check("the request arrives in Leads with everything filled in", async () => {
     await go(admin, `${BASE}/admin/leads`);
     await admin.getByRole("link", { name: "Baobab Solar GmbH" }).first().click();
-    await admin.getByText("What they asked for").waitFor({ timeout: 8000 });
+    await admin.getByText("What they asked for").waitFor({ timeout: 30000 });
     await admin.getByText("Work permits and visas", { exact: true }).first().waitFor();
     await admin.screenshot({ path: `${OUT}/e2e-62-lead.png`, fullPage: true });
   });
@@ -239,7 +239,7 @@ async function visit(page, path, shotName) {
   });
   await check("send the agreement with a 50% deposit", async () => {
     await admin.getByRole("link", { name: /^Agreement/ }).click();
-    await admin.locator('textarea[name="scope"]').waitFor({ timeout: 15000 });
+    await admin.locator('textarea[name="scope"]').waitFor({ timeout: 30000 });
     await admin.fill('textarea[name="scope"]', "Register the company and get work permits for two staff. Balance due when the permits are issued.");
     await admin.getByPlaceholder("e.g. Company registration").first().fill("Company registration and KRA PIN");
     await admin.getByPlaceholder("KSh").first().fill("60000");

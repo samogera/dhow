@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { sendSignCode, signAgreement, type SignState } from "@/actions/agreement-sign";
+import { signAgreement, type SignState } from "@/actions/agreement-sign";
 import { cn } from "@/lib/format";
 
 /** Draw with a finger or mouse, or upload a picture of a signature. Produces a PNG/JPEG data URL. */
@@ -77,9 +77,8 @@ function SignaturePad({ onChange }: { onChange: (dataUrl: string) => void }) {
   );
 }
 
-export function AgreementSign({ token, id, email, pdf }: { token: string; id: string; email: string | null; pdf: string }) {
+export function AgreementSign({ token, id, pdf }: { token: string; id: string; pdf: string }) {
   const router = useRouter();
-  const [codeState, askCode, asking] = useActionState<SignState, FormData>(sendSignCode, undefined);
   const [state, sign, signing] = useActionState<SignState, FormData>(signAgreement, undefined);
   const [signature, setSignature] = useState("");
   useEffect(() => { if (state?.signed) router.refresh(); }, [state, router]);
@@ -111,18 +110,6 @@ export function AgreementSign({ token, id, email, pdf }: { token: string; id: st
       <div className="space-y-3">
         {check("agree", "I have read and agree to this agreement", "By signing, you confirm you have the authority to bind your organisation to it.")}
         {check("confirm", "The details I have given are true", "Names, documents and information shared with Dhow Partners for this work are accurate.")}
-      </div>
-      <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <p className="font-medium">Confirm it&apos;s you</p>
-        <p className="mt-1 text-sm text-muted">We email a 6-digit code{email ? " to the address we have for you" : ""}. It works for 15 minutes.</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6-digit code" aria-label="Code from your email" className="field tracking-[0.3em]" />
-          <button type="submit" formAction={askCode} formNoValidate disabled={asking} className="rounded-xl border border-line bg-white px-5 py-3 text-sm font-medium hover:bg-sunken disabled:opacity-60">
-            {asking ? "Sending…" : codeState?.codeSent ? "Send a new code" : "Email me a code"}
-          </button>
-        </div>
-        {codeState?.codeSent ? <p className="mt-2 text-sm text-green">Code sent to {codeState.codeSent}.</p> : null}
-        {codeState?.error ? <p role="alert" className="mt-2 text-sm text-bad">{codeState.error}</p> : null}
       </div>
       {state?.error ? <p role="alert" className="rounded-2xl bg-bad/10 px-4 py-3 text-sm text-bad">{state.error}</p> : null}
       <div className="flex flex-col-reverse items-stretch gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">

@@ -254,21 +254,13 @@ async function visit(page, path, shotName) {
     await admin.screenshot({ path: `${OUT}/e2e-63-agreement-sent.png`, fullPage: true });
   });
 
-  await check("client signs with a drawn signature and an email code, then sees the deposit", async () => {
+  await check("client signs with a drawn signature, then sees the deposit", async () => {
     if (!clientLink) throw new Error("no client link");
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const p = await c.newPage();
     await go(p, clientLink.replace(/^https?:\/\/[^/]+/, BASE));
     await p.getByText("Agreement to sign").waitFor({ timeout: 8000 });
     if (await p.getByText("Invoice 0").count()) throw new Error("deposit invoice visible before signing");
-    await p.getByRole("button", { name: "Email me a code" }).click();
-    await p.getByText("Code sent to").waitFor({ timeout: 8000 });
-    // The real code went by email; in the test, set a known one directly.
-    const url = process.env.API_URL, key = process.env.SERVICE_ROLE_KEY;
-    const rows = await (await fetch(`${url}/rest/v1/agreements?status=eq.sent&select=id&order=created_at.desc&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })).json();
-    const id = rows[0].id;
-    const hash = createHash("sha256").update(`${id}:123456:${process.env.DATA_ENCRYPTION_KEY}`).digest("hex");
-    await fetch(`${url}/rest/v1/agreements?id=eq.${id}`, { method: "PATCH", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ otp_hash: hash }) });
     await p.fill('input[name="name"]', "Lena Okafor");
     await p.fill('input[name="title"]', "Managing Director");
     const box = await p.locator("canvas").boundingBox();
@@ -277,7 +269,6 @@ async function visit(page, path, shotName) {
     await p.mouse.up();
     await p.check('input[name="agree"]');
     await p.check('input[name="confirm"]');
-    await p.fill('input[name="code"]', "123456");
     await p.screenshot({ path: `${OUT}/e2e-64-signing.png`, fullPage: true });
     await p.getByRole("button", { name: "Sign the agreement" }).click();
     await p.getByText("Agreement signed by Lena Okafor").waitFor({ timeout: 15000 });

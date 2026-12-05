@@ -4,7 +4,7 @@ import { AgreementSign } from "@/components/agreement-sign";
 import { day, kes } from "@/lib/format";
 
 /** Agreements on the client's page. One waiting for signature comes first, with the full text and the sign form. */
-export async function ClientAgreements({ clientId, token, email }: { clientId: string; token: string; email: string | null }) {
+export async function ClientAgreements({ clientId, token }: { clientId: string; token: string; email?: string | null }) {
   const db = createAdminClient();
   const { data } = await db.from("agreements")
     .select("id, title, scope, items, total_kes, deposit_pct, start_date, end_date, terms, status, created_at, signed_name, signed_at, viewed_at")
@@ -46,7 +46,7 @@ export async function ClientAgreements({ clientId, token, email }: { clientId: s
             <div className="mt-5 max-h-[30rem] overflow-y-auto rounded-2xl border border-line bg-white px-5 py-6 sm:px-8">
               <Body scope={a.scope} items={items} total={Number(a.total_kes)} deposit={deposit} pct={Number(a.deposit_pct)} start={a.start_date} end={a.end_date} terms={a.terms} />
             </div>
-            <AgreementSign token={token} id={a.id} email={email} pdf={pdf} />
+            <AgreementSign token={token} id={a.id} pdf={pdf} />
           </section>
         );
       })}
